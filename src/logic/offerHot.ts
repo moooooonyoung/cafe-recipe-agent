@@ -6,7 +6,9 @@ import type { DraftDrink } from './order'
 import { statusOf } from './status'
 import { resolveOrder } from './substitution'
 
-export function markOfferHot(drinks: readonly DraftDrink[], stock: Stock): DraftDrink[] {
+export function markOfferHot(input: readonly DraftDrink[], stock: Stock): DraftDrink[] {
+  // 전에 붙인 표시는 지우고 지금의 온도와 재고로 다시 판단한다(HOT으로 바꾼 잔에 질문이 남지 않게)
+  const drinks = input.map(({ offerHot: _, ...drink }) => drink as DraftDrink)
   // 사이즈를 아직 모르면 레귤러로 본다(사이즈는 재료 종류에 영향이 없다)
   const orders = drinks.map((d) => ({
     menu: getMenu(d.menuId),

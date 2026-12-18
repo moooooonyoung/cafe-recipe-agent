@@ -8,7 +8,7 @@ import { markOfferHot } from '../logic/offerHot'
 import type { DraftDrink, TraceStep } from '../logic/order'
 import type { Answer, OrderNotice, OrderState } from '../logic/orderFlow'
 import { blockedReason, statusOf, substituteReasons } from '../logic/status'
-import { optionSummary } from '../logic/summary'
+import { drinkDetails } from '../logic/summary'
 import { traceText } from '../logic/traceText'
 import LowStockLine from './LowStockLine'
 import './OrderScreen.css'
@@ -109,11 +109,7 @@ function Questions({ drafts, stock, onAnswer }: { drafts: DraftDrink[]; stock: S
           const menu = getMenu(drink.menuId)
           return (
             <li key={index} className="drink">
-              <span className="drink__name">
-                {menuText[drink.menuId].name}
-                {drink.temp && <span className={`temp temp--${drink.temp}`}>{strings.temp[drink.temp]}</span>}
-                {drink.size && <span>{strings.size[drink.size]}</span>}
-              </span>
+              <DrinkName drink={drink} />
               {!drink.temp && (
                 <Question label={t.askTemp}>
                   {tempOrder
@@ -152,6 +148,23 @@ function Questions({ drafts, stock, onAnswer }: { drafts: DraftDrink[]; stock: S
   )
 }
 
+// 메뉴 이름, 온도, 사이즈·샷·당도·메모. 같은 음료가 여러 잔이어도 구분된다.
+function DrinkName({ drink }: { drink: DraftDrink }) {
+  const details = drinkDetails(drink)
+  const firstMemo = details.length - drink.memos.length
+  return (
+    <span className="drink__name">
+      {menuText[drink.menuId].name}
+      {drink.temp && <span className={`temp temp--${drink.temp}`}>{strings.temp[drink.temp]}</span>}
+      {details.map((part, i) => (
+        <span key={part} className={i < firstMemo ? undefined : 'memo'}>
+          {part}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 function Question({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="drink__question">
@@ -170,6 +183,11 @@ function DrinkList({ order, stock, disabled, onMake }: ListProps) {
     stock,
     pending.map(({ drink }) => ({ menu: getMenu(drink.menuId), options: drink })),
   )
+  // 얼음이 모자라 막혔지만 HOT은 되는 잔
+  const offers = markOfferHot(
+    pending.map((item) => item.drink),
+    stock,
+  )
 
   return (
     <section aria-labelledby="order-list">
@@ -181,26 +199,20 @@ function DrinkList({ order, stock, disabled, onMake }: ListProps) {
           const { drink, done } = item
           const lines = done ? [] : plan[pending.indexOf(item)]
           const status = statusOf(lines)
-          const summary = optionSummary(getMenu(drink.menuId), drink)
+          const offerHot = !done && offers[pending.indexOf(item)].offerHot
           return (
             <li key={index} className={`drink drink--row${done ? ' drink--done' : ''}`}>
               <div className="drink__info">
-                <span className="drink__name">
-                  {menuText[drink.menuId].name}
-                  <span className={`temp temp--${drink.temp}`}>{summary[0]}</span>
-                  {summary.slice(1).map((part) => (
-                    <span key={part}>{part}</span>
-                  ))}
-                  {drink.memos.map((memo) => (
-                    <span key={memo} className="memo">
-                      {strings.memo[memo]}
-                    </span>
-                  ))}
-                </span>
+                <DrinkName drink={drink} />
                 {status === 'substitute' && (
                   <span className="badge badge--sub">{substituteReasons(lines).join(', ')}</span>
                 )}
-                {status === 'blocked' && (
+                {status === 'blocked' && offerHot && (
+                  <span className="badge badge--sub">
+                    {blockedReason(lines) + strings.reason.separator + strings.reason.onlyTemp.hot}
+                  </span>
+                )}
+                {status === 'blocked' && !offerHot && (
                   <span className="badge badge--danger">
                     {strings.menu.blocked} · {blockedReason(lines)}
                   </span>

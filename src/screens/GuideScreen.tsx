@@ -29,6 +29,7 @@ type Props = {
   fromOrder?: boolean
   onBack: () => void
   onExit?: () => void // 메뉴에서 열었을 때: 제조 불가면 바로 메뉴로
+  onOfferHot?: () => void // 얼음이 없어 못 만들지만 HOT은 될 때: 손님이 좋다고 하면 누른다
   onComplete: (lines: ResolvedLine[]) => void
 }
 
@@ -95,8 +96,13 @@ export default function GuideScreen(props: Props) {
             <div className="guide__blocked" role="alert">
               <p className="guide__blocked-title">{t.blocked}</p>
               <p className="guide__blocked-reason">{blockedReason(lines)}</p>
-              <p>{t.blockedHint[blockedCause(lines)]}</p>
+              <p>{props.onOfferHot ? strings.order.offerHot : t.blockedHint[blockedCause(lines)]}</p>
               <div className="guide__blocked-actions">
+                {props.onOfferHot && (
+                  <button type="button" className="btn temp--hot" onClick={props.onOfferHot}>
+                    {strings.order.acceptHot}
+                  </button>
+                )}
                 <button type="button" className="btn btn--primary" onClick={onBack}>
                   {editLabel}
                 </button>

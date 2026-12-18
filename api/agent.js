@@ -471,6 +471,15 @@ var menuText = {
   chamomile_tea: chamomileTea2
 };
 
+// src/i18n/ko/menus/aliases.ts
+var menuAliases = {
+  americano: ["아아", "뜨아"],
+  latte: ["라떼"],
+  vanilla_latte: ["아바라"],
+  oat_latte: ["오트로"],
+  choco_latte: ["초코"]
+};
+
 // src/agent/prompt.ts
 var menuList = menus.map((m) => {
   const menu = m;
@@ -704,7 +713,12 @@ var declarations = [
     name: "check_stock",
     description: "현재 재고로 그 메뉴를 만들 수 있는지 확인한다.",
     parametersJsonSchema: object(
-      { menuId: oneOf2(menuIds), temp: oneOf2(["hot", "ice"]), size: oneOf2(["regular", "large"]) },
+      {
+        menuId: oneOf2(menuIds),
+        temp: oneOf2(["hot", "ice"]),
+        size: oneOf2(["regular", "large"]),
+        sweetness: oneOf2(sweetnessLevels)
+      },
       ["menuId"]
     )
   },
@@ -740,11 +754,14 @@ var declarations = [
 var squash2 = (text) => text.replace(/\s+/g, "").toLowerCase();
 function searchMenu(query) {
   const q = squash2(query);
-  const hits = menuIds.filter((id) => {
-    const name = squash2(menuText[id].name);
-    return q !== "" && (q.includes(name) || name.includes(q));
+  if (q === "") return [];
+  const matched = menuIds.map((id) => {
+    const terms = [menuText[id].name, ...menuAliases[id] ?? []].map(squash2);
+    return Math.max(0, ...terms.filter((term) => q.includes(term)).map((term) => term.length));
   });
-  return hits;
+  const best = Math.max(...matched);
+  if (best > 0) return menuIds.filter((_, i) => matched[i] === best);
+  return menuIds.filter((id) => squash2(menuText[id].name).includes(q));
 }
 function describeMenu(id) {
   const menu = menus.find((m) => m.id === id);
@@ -769,7 +786,8 @@ function runTool(name, args, stock) {
     const base = defaultOptions(menu);
     const temp = menu.temps.find((t) => t === args.temp) ?? (menu.temps.includes(base.temp) ? base.temp : menu.temps[0]);
     const size = args.size === "large" ? "large" : "regular";
-    const lines = resolveOrder(menu, { ...base, temp, size }, stock);
+    const sweetness = sweetnessLevels.find((s) => s === args.sweetness) ?? base.sweetness;
+    const lines = resolveOrder(menu, { ...base, temp, size, sweetness }, stock);
     const status = statusOf(lines);
     const soldOut = lines.filter((l) => !isAvailable(l.id, stock)).map((l) => l.id);
     const counted = lines.filter((l) => l.state === "ok" && !("alwaysAvailable" in ingredients[l.id]));
@@ -819,7 +837,8 @@ function createGemini() {
 }
 
 // src/logic/offerHot.ts
-function markOfferHot(drinks, stock) {
+function markOfferHot(input, stock) {
+  const drinks = input.map(({ offerHot: _, ...drink }) => drink);
   const orders = drinks.map((d) => ({
     menu: getMenu(d.menuId),
     options: { temp: d.temp ?? "hot", size: d.size ?? "regular", extraShots: d.extraShots, sweetness: d.sweetness }
@@ -841,7 +860,7 @@ function finish(call, input, trace) {
     trace.push({ tool: "complete_order" });
     if (input.hasOrder) return { kind: "complete" };
     trace.push({ tool: "check", result: "reject" });
-    return { kind: "reject", reason: "not_order" };
+    return { kind: "reject", reason: "no_order" };
   }
   if (call.name !== "submit_order" && call.name !== "ask_staff") return void 0;
   if (call.name === "ask_staff") trace.push({ tool: "ask_staff" });

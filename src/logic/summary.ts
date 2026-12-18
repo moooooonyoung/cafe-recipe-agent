@@ -1,5 +1,17 @@
+import { getMenu } from '../data/menus'
 import type { Menu, Options } from '../data/types'
 import { strings } from '../i18n'
+import type { DraftDrink } from './order'
+
+// 주문 카드에 온도 옆에 적는 것: 사이즈(정했으면), 샷, 당도, 요청 메모(항상 뒤쪽).
+// 온도·사이즈를 아직 묻는 잔도 서로 구분되어야 한다.
+export function drinkDetails(drink: DraftDrink): string[] {
+  const menu = getMenu(drink.menuId)
+  const parts: string[] = drink.size ? [strings.size[drink.size]] : []
+  if (menu.category === 'coffee' && drink.extraShots > 0) parts.push(strings.summary.shots(drink.extraShots))
+  if (menu.sweetener) parts.push(strings.summary.sweetness(strings.sweetness[drink.sweetness]))
+  return [...parts, ...drink.memos.map((memo) => strings.memo[memo])]
+}
 
 // 선택한 옵션 요약(가이드 화면 맨 위에 크게 보인다). 해당 없는 항목은 뺀다.
 // 예: ['ICE ❄️', '라지', '샷 +1', '당도 덜 달게']

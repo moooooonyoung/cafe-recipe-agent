@@ -24,7 +24,8 @@ export type DrinkOrder = DraftDrink & { temp: Temperature; size: Size }
 
 // 지원하지 않는 요청의 종류. 화면 문구는 i18n에서 고른다.
 export const rejectReasons = ['decaf', 'milk_change', 'menu', 'option', 'too_many', 'not_order', 'other'] as const
-export type RejectReason = (typeof rejectReasons)[number]
+// 'no_order'는 모델이 고르는 것이 아니라, 완료할 주문이 없을 때 코드가 붙인다
+export type RejectReason = (typeof rejectReasons)[number] | 'no_order'
 
 // 그 요청만 빼고 음료는 만드는 것. 직원에게 지원하지 않는다고 알린다.
 export const skippableRequests = ['whip'] as const

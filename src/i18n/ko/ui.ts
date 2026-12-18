@@ -120,7 +120,8 @@ export const ko = {
     make: '만들기',
     done: '✓ 완성',
     completed: '주문을 완료하고 재고를 차감했어요',
-    cannotComplete: '대체를 정하지 않았거나 만들 수 없는 음료가 있어 차감하지 않았어요. 음료를 눌러 확인해 주세요',
+    cannotComplete:
+      '확인할 질문이 남았거나, 대체를 정하지 않았거나 만들 수 없는 음료가 있어 차감하지 않았어요',
     skipped: { whip: '휘핑은 지원하지 않는 요청이에요. 음료만 진행해요' } satisfies Record<SkippedRequest, string>,
     reject: {
       decaf: '디카페인은 지원하지 않아요',
@@ -129,6 +130,7 @@ export const ko = {
       option: '이 메뉴에 없는 옵션이에요',
       too_many: '한 번에 10잔까지 입력할 수 있어요',
       not_order: '주문으로 알아듣지 못했어요',
+      no_order: '완료할 주문이 없어요',
       other: '지원하지 않는 요청이에요',
     } satisfies Record<RejectReason, string>,
   },
@@ -136,7 +138,7 @@ export const ko = {
   trace: {
     title: '에이전트 작업 기록',
     empty: '주문을 입력하면 사용한 도구가 순서대로 보여요',
-    noMenu: '찾는 메뉴 없음',
+    noMenu: '일치하는 이름 없음 · 전체 메뉴에서 고름',
     status: { ok: '가능', substitute: '대체 필요', blocked: '제조 불가' } satisfies Record<Status, string>,
     servings: (n: number) => `${n}잔분`,
     noSubstitute: '대체 재료 없음',

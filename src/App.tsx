@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { MenuId } from './data/menus'
 import type { Options } from './data/types'
 import { completeDrink } from './logic/inventory'
-import { answer, type OrderItem } from './logic/orderFlow'
+import { markOfferHot } from './logic/offerHot'
+import { answer, switchToHot, type OrderItem } from './logic/orderFlow'
 import { noDecisions, type Decisions, type ResolvedLine } from './logic/substitution'
 import GuideScreen from './screens/GuideScreen'
 import MenuScreen from './screens/MenuScreen'
@@ -56,8 +57,12 @@ export default function App() {
       )
     case 'orderGuide': {
       const { drink, decisions } = order.items[screen.index]
+      const offerHot = markOfferHot([drink], stock)[0].offerHot
       return (
         <GuideScreen
+          // 온도를 바꾸면 단계가 달라지므로 체크 표시를 새로 시작한다
+          key={`${screen.index}-${drink.temp}`}
+          onOfferHot={offerHot ? () => setOrder(switchToHot(order, screen.index)) : undefined}
           menuId={drink.menuId}
           options={drink}
           memos={drink.memos}

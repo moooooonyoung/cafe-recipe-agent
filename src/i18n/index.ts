@@ -6,4 +6,5 @@ export type Strings = typeof ko
 export const strings: Strings = ko
 export { ingredientNames } from './ko/ingredients'
 export { menuText } from './ko/menus'
+export { menuAliases } from './ko/menus/aliases'
 export { substitutionNotes } from './ko/substitutions'

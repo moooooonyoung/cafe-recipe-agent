@@ -25,7 +25,21 @@ export type OrderState = {
 
 export const emptyOrder: OrderState = { drafts: [], items: [], skipped: [], trace: [] }
 
-export const hasPending = (state: OrderState) => state.items.some((item) => !item.done)
+// 확인할 것이 남은 잔이나 아직 만들지 않은 잔이 있다
+export const hasOpenOrder = (state: OrderState) => state.drafts.length > 0 || state.items.some((item) => !item.done)
+
+// 얼음 메모는 HOT에 붙지 않는다
+function toHot<T extends DraftDrink>(drink: T): T {
+  return { ...drink, temp: 'hot', memos: drink.memos.filter((m) => m !== 'less_ice' && m !== 'more_ice') }
+}
+
+// 확정한 뒤에 얼음이 떨어진 잔: 직원이 손님에게 확인하고 HOT으로 바꾼다. 대체 결정은 처음부터 다시 한다.
+export function switchToHot(state: OrderState, index: number): OrderState {
+  const items = state.items.map((item, i) =>
+    i === index ? { ...item, drink: toHot(item.drink), decisions: noDecisions } : item,
+  )
+  return { ...state, items }
+}
 
 // 되물을 것이 없으면 확정된 주문으로 옮긴다
 export function settle(state: OrderState, stock: Stock): OrderState {
@@ -35,8 +49,10 @@ export function settle(state: OrderState, stock: Stock): OrderState {
   return { ...state, drafts: [], items }
 }
 
-// 남은 잔을 모두 완료한다. 대체를 정하지 않았거나 만들 수 없는 잔이 있으면 하나도 차감하지 않는다.
+// 남은 잔을 모두 완료한다. 확인할 것이 남았거나, 대체를 정하지 않았거나 만들 수 없는 잔이 있으면
+// 하나도 차감하지 않는다.
 export function completeAll(state: OrderState, stock: Stock): { state: OrderState; stock: Stock } | undefined {
+  if (state.drafts.length > 0) return undefined
   let left = stock
   for (const item of state.items) {
     if (item.done) continue
@@ -83,10 +99,8 @@ export function answer(state: OrderState, index: number, reply: Answer, stock: S
     if (i !== index) return [drink]
     if ('remove' in reply) return []
     if ('size' in reply) return [{ ...drink, size: reply.size }]
-    const temp = 'temp' in reply ? reply.temp : 'hot'
-    // 얼음 메모는 HOT에 붙지 않는다
-    const memos = temp === 'hot' ? drink.memos.filter((m) => m !== 'less_ice' && m !== 'more_ice') : drink.memos
-    return [{ ...drink, temp, memos }]
+    if ('temp' in reply && reply.temp === 'ice') return [{ ...drink, temp: reply.temp }]
+    return [toHot(drink)]
   })
   return settle({ ...state, drafts }, stock)
 }

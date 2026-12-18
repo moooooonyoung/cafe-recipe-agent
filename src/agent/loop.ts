@@ -28,7 +28,7 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
     trace.push({ tool: 'complete_order' })
     if (input.hasOrder) return { kind: 'complete' }
     trace.push({ tool: 'check', result: 'reject' })
-    return { kind: 'reject', reason: 'not_order' }
+    return { kind: 'reject', reason: 'no_order' }
   }
   if (call.name !== 'submit_order' && call.name !== 'ask_staff') return undefined
 

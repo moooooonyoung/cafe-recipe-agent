@@ -5,7 +5,7 @@ import { menus, type MenuId } from '../data/menus'
 import type { Stock } from '../data/stock'
 import { substitutions } from '../data/substitutions'
 import type { Menu } from '../data/types'
-import { menuText } from '../i18n'
+import { menuAliases, menuText } from '../i18n'
 import { lowStock } from '../logic/inventory'
 import { memos, rejectReasons, skippableRequests, type TraceStep } from '../logic/order'
 import { defaultOptions, sweetnessLevels } from '../logic/recipe'
@@ -46,7 +46,12 @@ export const declarations: FunctionDeclaration[] = [
     name: 'check_stock',
     description: '현재 재고로 그 메뉴를 만들 수 있는지 확인한다.',
     parametersJsonSchema: object(
-      { menuId: oneOf(menuIds), temp: oneOf(['hot', 'ice']), size: oneOf(['regular', 'large']) },
+      {
+        menuId: oneOf(menuIds),
+        temp: oneOf(['hot', 'ice']),
+        size: oneOf(['regular', 'large']),
+        sweetness: oneOf(sweetnessLevels),
+      },
       ['menuId'],
     ),
   },
@@ -82,14 +87,18 @@ export const declarations: FunctionDeclaration[] = [
 
 const squash = (text: string) => text.replace(/\s+/g, '').toLowerCase()
 
-// 이름이 겹치는 메뉴를 찾는다. 하나도 없으면 모델이 고를 수 있게 전체를 돌려준다.
-function searchMenu(query: string) {
+// 말한 것 안에 메뉴 이름이나 줄임말이 있으면 가장 길게 맞은 것을 고른다("바닐라 라떼"는 "라떼"보다 길게 맞는다).
+// 없으면 말한 것이 이름의 일부인 메뉴를 찾는다(예: "에이드").
+function searchMenu(query: string): MenuId[] {
   const q = squash(query)
-  const hits = menuIds.filter((id) => {
-    const name = squash(menuText[id].name)
-    return q !== '' && (q.includes(name) || name.includes(q))
+  if (q === '') return []
+  const matched = menuIds.map((id) => {
+    const terms = [menuText[id].name, ...(menuAliases[id] ?? [])].map(squash)
+    return Math.max(0, ...terms.filter((term) => q.includes(term)).map((term) => term.length))
   })
-  return hits
+  const best = Math.max(...matched)
+  if (best > 0) return menuIds.filter((_, i) => matched[i] === best)
+  return menuIds.filter((id) => squash(menuText[id].name).includes(q))
 }
 
 function describeMenu(id: MenuId) {
@@ -122,7 +131,8 @@ export function runTool(name: string, args: Record<string, unknown>, stock: Stoc
     const base = defaultOptions(menu)
     const temp = menu.temps.find((t) => t === args.temp) ?? (menu.temps.includes(base.temp) ? base.temp : menu.temps[0])
     const size = args.size === 'large' ? 'large' : 'regular'
-    const lines = resolveOrder(menu, { ...base, temp, size }, stock)
+    const sweetness = sweetnessLevels.find((s) => s === args.sweetness) ?? base.sweetness
+    const lines = resolveOrder(menu, { ...base, temp, size, sweetness }, stock)
     const status = statusOf(lines)
     const soldOut = lines.filter((l) => !isAvailable(l.id, stock)).map((l) => l.id)
     const counted = lines.filter((l) => l.state === 'ok' && !('alwaysAvailable' in ingredients[l.id]))

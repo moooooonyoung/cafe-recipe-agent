@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Stock } from './data/stock'
 import type { AgentResult } from './logic/order'
-import { emptyOrder, hasPending, receive, type OrderState } from './logic/orderFlow'
+import { emptyOrder, hasOpenOrder, receive, type OrderState } from './logic/orderFlow'
 
 // 주문 상태. 새로고침하면 사라진다(재고만 저장한다).
 export function useOrder(stock: Stock, replaceStock: (next: Stock) => void) {
@@ -17,7 +17,7 @@ export function useOrder(stock: Stock, replaceStock: (next: Stock) => void) {
       const response = await fetch('/api/agent', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text, stock, hasOrder: hasPending(order) }),
+        body: JSON.stringify({ text, stock, hasOrder: hasOpenOrder(order) }),
         signal: AbortSignal.timeout(30_000),
       })
       if (!response.ok) throw new Error(`agent ${response.status}`)

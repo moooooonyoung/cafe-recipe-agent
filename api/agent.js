@@ -495,10 +495,12 @@ ${menuList}
 # 말 풀이
 - "아아"=아이스 아메리카노, "뜨아"=뜨거운 아메리카노, "아바라"=아이스 바닐라 라떼, 그냥 "라떼"=latte.
 - 라떼를 "오트로", "오트밀크로" 해 달라면 menuId는 oat_latte다. 이것은 지원하는 주문이니 unsupported에 적지 않는다.
-- 라떼가 아닌 메뉴의 우유를 바꿔 달라면 지원하지 않는다(milk_change).
+- 라떼가 아닌 메뉴의 우유를 바꿔 달라면 지원하지 않는다(milk_change). 바닐라 라떼, 초코 라떼처럼 이름이 따로 있는 라떼는 "오트로"라고 해도 oat_latte로 바꾸지 않는다. menuId는 그대로 두고 unsupported에 milk_change를 적는다.
+- "아아", "뜨아", "아바라"는 온도를 말한 것이다. temp를 채우고 tempEvidence에 그 말을 적는다.
 
 # 항목 채우기
 - 음료 1잔마다 항목 1개. "두 잔"이면 항목 2개.
+- 모든 항목에 menuId를 적는다. 메뉴에 없는 음료만 menuId를 unknown으로 하고 unsupported에 menu를 적는다.
 - temp와 size는 손님이 말했을 때만 넣고, 그 근거 표현을 문장에 있는 그대로 적는다. 말하지 않았으면 비운다. 절대 추측하지 않는다.
 - 다른 잔에 말한 사이즈를 가져오지 않는다. 단 "두 잔, 하나는 ~"처럼 같은 음료를 나눠 말하면 둘 다에 적용한다.
 - 샷 추가는 extraShots. 당도는 말했을 때만 sweetness와 sweetnessEvidence를 넣는다(덜 달게=less, 보통=normal, 달게=more, 시럽 빼기=none).
@@ -671,15 +673,35 @@ function validateDrink(raw, input) {
   };
 }
 var askedForOat = /(오트|오트밀크|오트우유)로/;
+var fixedMilkMenus = menus.filter(
+  (m) => m.id !== "latte" && m.id !== "oat_latte" && Object.values(m.recipes).some((r) => r && "milk" in r)
+);
+var between = "(아이스|따뜻한|따뜻하게|뜨거운|핫|라지|레귤러|큰거|큰걸로|작은거|하나|한잔|는|은|도)*";
+function fixedMilkAskedOat(input) {
+  let rest = squash(input);
+  const ids = /* @__PURE__ */ new Set();
+  for (const menu of fixedMilkMenus) {
+    const id = menu.id;
+    const terms = [menuText[id].name, ...menuAliases[id] ?? []].map(squash).join("|");
+    const pattern = new RegExp(`((${terms})${between}오트|오트(${terms}))`, "g");
+    if (!pattern.test(rest)) continue;
+    ids.add(id);
+    rest = rest.replace(pattern, "");
+  }
+  return { ids, otherOat: rest.includes("오트") };
+}
 function validateDrinks(raw, input) {
   if (!Array.isArray(raw) || raw.length === 0) return { reject: "not_order" };
   if (raw.length > MAX_DRINKS) return { reject: "too_many" };
   const drinks = [];
   const rejected = [];
   const skipped = /* @__PURE__ */ new Set();
+  const oat = fixedMilkAskedOat(input);
   for (const item of raw) {
     let d = typeof item === "object" && item !== null ? item : {};
     let requests = Array.isArray(d.unsupported) ? d.unsupported : [];
+    if (d.menuId === "oat_latte" && oat.ids.size > 0 && !oat.otherOat) d = { ...d, menuId: [...oat.ids][0] };
+    if (oat.ids.has(d.menuId) && !requests.includes("milk_change")) requests = [...requests, "milk_change"];
     if (d.menuId === "latte" && requests.includes("milk_change") && askedForOat.test(squash(input))) {
       d = { ...d, menuId: "oat_latte" };
       requests = requests.filter((r) => r !== "milk_change");
@@ -689,7 +711,8 @@ function validateDrinks(raw, input) {
     const result = blocking !== void 0 ? rejectReasons.find((r) => r === blocking) ?? "other" : validateDrink(d, input);
     if (typeof result === "string") {
       const menu = menus.find((m) => m.id === d.menuId);
-      rejected.push({ ...menu && result !== "menu" && { menuId: menu.id }, reason: result });
+      const reason = menu && result === "menu" ? askedForOat.test(squash(input)) ? "milk_change" : "other" : result;
+      rejected.push({ ...menu && { menuId: menu.id }, reason });
     } else {
       drinks.push(result);
     }
@@ -707,7 +730,7 @@ var object = (properties, required = []) => ({ type: "object", properties, requi
 var oneOf2 = (values) => ({ type: "string", enum: values });
 var drinkSchema = object(
   {
-    menuId: oneOf2(menuIds),
+    menuId: oneOf2([...menuIds, "unknown"]),
     temp: oneOf2(["hot", "ice"]),
     tempEvidence: { type: "string", description: "온도를 알 수 있는, 주문 문장에 있는 그대로의 표현" },
     size: oneOf2(["regular", "large"]),
@@ -722,8 +745,8 @@ var drinkSchema = object(
       description: "이 잔에 지원하지 않는 요청이 있으면 적는다"
     }
   },
-  // 없는 메뉴라면 menuId를 비우고 unsupported에 menu를 적는다
-  []
+  // menuId를 선택으로 두면 모델이 멀쩡한 잔에서도 빠뜨린다. 없는 메뉴는 unknown으로 받는다.
+  ["menuId"]
 );
 var drinksSchema = { type: "array", items: drinkSchema, maxItems: MAX_DRINKS, description: "음료 1잔마다 항목 1개" };
 var unsupportedSchema = { type: "array", items: oneOf2(["not_order"]) };
@@ -888,7 +911,6 @@ function finish(call, input, trace) {
     return { kind: "reject", reason: "no_order" };
   }
   if (call.name !== "submit_order" && call.name !== "ask_staff") return void 0;
-  if (call.name === "ask_staff") trace.push({ tool: "ask_staff" });
   const reject = (reason) => {
     trace.push({ tool: "check", result: "reject" });
     return { kind: "reject", reason };
@@ -908,7 +930,9 @@ function finish(call, input, trace) {
   const drinks = markOfferHot(result.drinks, input.stock);
   const offering = drinks.some((d) => d.offerHot);
   if (drinks.every(isComplete) && !offering) return { kind: "order", drinks: drinks.filter(isComplete), ...notice };
-  if (call.name !== "ask_staff" && !drinks.every(isComplete)) trace.push({ tool: "check", result: "ask" });
+  if (!drinks.every(isComplete)) {
+    trace.push(call.name === "ask_staff" ? { tool: "ask_staff" } : { tool: "check", result: "ask" });
+  }
   if (offering) trace.push({ tool: "check", result: "offer_hot" });
   return { kind: "ask", drinks, ...notice };
 }

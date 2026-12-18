@@ -19,10 +19,12 @@ ${menuList}
 # 말 풀이
 - "아아"=아이스 아메리카노, "뜨아"=뜨거운 아메리카노, "아바라"=아이스 바닐라 라떼, 그냥 "라떼"=latte.
 - 라떼를 "오트로", "오트밀크로" 해 달라면 menuId는 oat_latte다. 이것은 지원하는 주문이니 unsupported에 적지 않는다.
-- 라떼가 아닌 메뉴의 우유를 바꿔 달라면 지원하지 않는다(milk_change).
+- 라떼가 아닌 메뉴의 우유를 바꿔 달라면 지원하지 않는다(milk_change). 바닐라 라떼, 초코 라떼처럼 이름이 따로 있는 라떼는 "오트로"라고 해도 oat_latte로 바꾸지 않는다. menuId는 그대로 두고 unsupported에 milk_change를 적는다.
+- "아아", "뜨아", "아바라"는 온도를 말한 것이다. temp를 채우고 tempEvidence에 그 말을 적는다.
 
 # 항목 채우기
 - 음료 1잔마다 항목 1개. "두 잔"이면 항목 2개.
+- 모든 항목에 menuId를 적는다. 메뉴에 없는 음료만 menuId를 unknown으로 하고 unsupported에 menu를 적는다.
 - temp와 size는 손님이 말했을 때만 넣고, 그 근거 표현을 문장에 있는 그대로 적는다. 말하지 않았으면 비운다. 절대 추측하지 않는다.
 - 다른 잔에 말한 사이즈를 가져오지 않는다. 단 "두 잔, 하나는 ~"처럼 같은 음료를 나눠 말하면 둘 다에 적용한다.
 - 샷 추가는 extraShots. 당도는 말했을 때만 sweetness와 sweetnessEvidence를 넣는다(덜 달게=less, 보통=normal, 달게=more, 시럽 빼기=none).

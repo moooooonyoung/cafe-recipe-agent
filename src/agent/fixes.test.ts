@@ -24,6 +24,7 @@ describe('1. 같은 음료가 여러 잔이면 샷·당도·메모로 구분한�
   it('되묻는 중에도 사이즈·샷·당도·메모가 모두 나온다', () => {
     const drink: DraftDrink = { ...americano, extraShots: 1, sweetness: 'less', memos: ['light'] }
 
+    // 아메리카노의 기본 당도는 없음이라 '덜 달게'는 기본값과 다르다
     expect(drinkDetails(drink)).toEqual(['라지', '샷 +1', '당도 덜 달게', '연하게'])
     expect(drinkDetails({ ...drink, size: undefined })[0]).toBe('샷 +1')
   })

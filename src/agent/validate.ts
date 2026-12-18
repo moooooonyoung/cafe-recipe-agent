@@ -1,6 +1,7 @@
 // 모델이 보낸 음료 목록을 검사한다. 모델의 말은 믿지 않고 여기를 통과한 것만 쓴다.
 import { menus, type MenuId } from '../data/menus'
 import type { ExtraShots, Menu, Size, Sweetness, Temperature } from '../data/types'
+import { menuAliases, menuText } from '../i18n'
 import {
   memos,
   rejectReasons,
@@ -82,6 +83,29 @@ function validateDrink(raw: unknown, input: string): DraftDrink | RejectReason {
 // "라떼 ~ 오트로/오트밀크로"는 우유 변경이 아니라 오트 라떼 주문이다
 const askedForOat = /(오트|오트밀크|오트우유)로/
 
+// 우유를 바꿀 수 없는데 우유가 들어가는 메뉴(바닐라 라떼, 초코 라떼 등)
+const fixedMilkMenus = menus.filter(
+  (m: Menu) => m.id !== 'latte' && m.id !== 'oat_latte' && Object.values(m.recipes).some((r) => r && 'milk' in r),
+)
+// 메뉴 이름과 "오트" 사이에 올 수 있는 말. 다른 음료 이름이 끼면 그 음료에 대한 말이다.
+const between = '(아이스|따뜻한|따뜻하게|뜨거운|핫|라지|레귤러|큰거|큰걸로|작은거|하나|한잔|는|은|도)*'
+
+// "바닐라 라떼 ~ 오트로"처럼 우유를 바꿀 수 없는 메뉴를 오트로 달라고 했는지.
+// otherOat: 그 말 말고도 오트를 찾는 곳이 있는지(따로 주문한 오트 라떼)
+function fixedMilkAskedOat(input: string) {
+  let rest = squash(input)
+  const ids = new Set<string>()
+  for (const menu of fixedMilkMenus) {
+    const id = menu.id as MenuId
+    const terms = [menuText[id].name, ...(menuAliases[id] ?? [])].map(squash).join('|')
+    const pattern = new RegExp(`((${terms})${between}오트|오트(${terms}))`, 'g')
+    if (!pattern.test(rest)) continue
+    ids.add(id)
+    rest = rest.replace(pattern, '')
+  }
+  return { ids, otherOat: rest.includes('오트') }
+}
+
 // 음료마다 따로 검사한다. 안 되는 잔은 사유와 함께 빼고 나머지는 진행한다.
 export function validateDrinks(raw: unknown, input: string): Validated {
   if (!Array.isArray(raw) || raw.length === 0) return { reject: 'not_order' }
@@ -90,9 +114,13 @@ export function validateDrinks(raw: unknown, input: string): Validated {
   const drinks: DraftDrink[] = []
   const rejected: RejectedDrink[] = []
   const skipped = new Set<SkippedRequest>()
+  const oat = fixedMilkAskedOat(input)
   for (const item of raw) {
     let d = (typeof item === 'object' && item !== null ? item : {}) as Record<string, unknown>
     let requests: unknown[] = Array.isArray(d.unsupported) ? d.unsupported : []
+    // 모델이 오트를 무시했거나 오트 라떼로 바꿔 버려도 그대로 만들지 않는다
+    if (d.menuId === 'oat_latte' && oat.ids.size > 0 && !oat.otherOat) d = { ...d, menuId: [...oat.ids][0] }
+    if (oat.ids.has(d.menuId as string) && !requests.includes('milk_change')) requests = [...requests, 'milk_change']
     if (d.menuId === 'latte' && requests.includes('milk_change') && askedForOat.test(squash(input))) {
       d = { ...d, menuId: 'oat_latte' }
       requests = requests.filter((r) => r !== 'milk_change')
@@ -105,7 +133,9 @@ export function validateDrinks(raw: unknown, input: string): Validated {
 
     if (typeof result === 'string') {
       const menu = menus.find((m) => m.id === d.menuId)
-      rejected.push({ ...(menu && result !== 'menu' && { menuId: menu.id }), reason: result })
+      // 있는 메뉴를 골라 놓고 '없는 메뉴'라고 하는 것은 틀린 말이라 사유를 바로잡는다
+      const reason = menu && result === 'menu' ? (askedForOat.test(squash(input)) ? 'milk_change' : 'other') : result
+      rejected.push({ ...(menu && { menuId: menu.id }), reason })
     } else {
       drinks.push(result)
     }

@@ -111,6 +111,7 @@ export const ko = {
     loading: '해석하는 중…',
     error: '주문을 해석하지 못했어요. 다시 시도하거나, 메뉴 버튼으로도 만들 수 있어요.',
     useMenu: '메뉴 버튼으로 만들기',
+    input: (text: string) => `입력: ${text}`,
     askTitle: '손님께 확인해 주세요',
     askTemp: '온도는요?',
     askSize: '사이즈는요?',

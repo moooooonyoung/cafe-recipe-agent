@@ -30,6 +30,7 @@ export type OrderState = {
   rejected: RejectedDrink[] // 지원하지 않아 뺀 잔
   trace: TraceStep[]
   notice?: OrderNotice
+  input?: string // 마지막으로 해석한 문장(손님이 뭐라고 했는지 다시 볼 수 있게)
 }
 
 export const emptyOrder: OrderState = { drafts: [], items: [], skipped: [], rejected: [], trace: [] }

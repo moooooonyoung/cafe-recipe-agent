@@ -24,7 +24,7 @@ export function useOrder(stock: Stock, replaceStock: (next: Stock) => void) {
       const result = (await response.json()) as AgentResult
       // 응답을 기다리는 동안에는 이 화면의 다른 조작이 막혀 있어서 order와 stock은 그대로다
       const next = receive(order, result, stock)
-      setOrder(next.state)
+      setOrder({ ...next.state, input: text })
       if (next.stock) replaceStock(next.stock)
       return true
     } catch {

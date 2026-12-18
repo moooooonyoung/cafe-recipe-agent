@@ -32,7 +32,6 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
   }
   if (call.name !== 'submit_order' && call.name !== 'ask_staff') return undefined
 
-  if (call.name === 'ask_staff') trace.push({ tool: 'ask_staff' })
   const reject = (reason: RejectReason): AgentOutcome => {
     trace.push({ tool: 'check', result: 'reject' })
     return { kind: 'reject', reason }
@@ -59,7 +58,10 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
   const offering = drinks.some((d) => d.offerHot)
   if (drinks.every(isComplete) && !offering) return { kind: 'order', drinks: drinks.filter(isComplete), ...notice }
 
-  if (call.name !== 'ask_staff' && !drinks.every(isComplete)) trace.push({ tool: 'check', result: 'ask' })
+  // 작업 기록에는 실제로 되물을 때만 남긴다(모델이 ask_staff를 불렀어도 빠진 것이 없으면 적지 않는다)
+  if (!drinks.every(isComplete)) {
+    trace.push(call.name === 'ask_staff' ? { tool: 'ask_staff' } : { tool: 'check', result: 'ask' })
+  }
   if (offering) trace.push({ tool: 'check', result: 'offer_hot' })
   return { kind: 'ask', drinks, ...notice }
 }

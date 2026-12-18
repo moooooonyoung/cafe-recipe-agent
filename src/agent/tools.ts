@@ -20,7 +20,7 @@ const oneOf = (values: readonly string[]) => ({ type: 'string', enum: values })
 
 const drinkSchema = object(
   {
-    menuId: oneOf(menuIds),
+    menuId: oneOf([...menuIds, 'unknown']),
     temp: oneOf(['hot', 'ice']),
     tempEvidence: { type: 'string', description: '온도를 알 수 있는, 주문 문장에 있는 그대로의 표현' },
     size: oneOf(['regular', 'large']),
@@ -35,8 +35,8 @@ const drinkSchema = object(
       description: '이 잔에 지원하지 않는 요청이 있으면 적는다',
     },
   },
-  // 없는 메뉴라면 menuId를 비우고 unsupported에 menu를 적는다
-  [],
+  // menuId를 선택으로 두면 모델이 멀쩡한 잔에서도 빠뜨린다. 없는 메뉴는 unknown으로 받는다.
+  ['menuId'],
 )
 const drinksSchema = { type: 'array', items: drinkSchema, maxItems: MAX_DRINKS, description: '음료 1잔마다 항목 1개' }
 

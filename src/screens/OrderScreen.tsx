@@ -72,6 +72,7 @@ export default function OrderScreen({ order, stock, loading, failed, onSubmit, o
               </button>
             </div>
           )}
+          {order.input && <p className="order__said">{t.input(order.input)}</p>}
           {order.notice && <Notice notice={order.notice} />}
           {/* 안 되는 잔만 알리고 나머지는 아래에 진행한다 */}
           {order.rejected.map(({ menuId, reason }, i) => (

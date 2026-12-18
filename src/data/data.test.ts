@@ -38,12 +38,9 @@ describe('재료 데이터', () => {
     for (const id of ingredientIds) expect(strings.unit[ingredients[id].unit], id).toBeTruthy()
   })
 
-  it('기본 재고에 모든 재료가 있고 항상 있는 재료는 있음이다', () => {
+  it('기본 재고에 모든 재료가 있고 잔 수가 0보다 크다', () => {
     expect(Object.keys(defaultStock).sort()).toEqual([...ingredientIds].sort())
-    for (const id of ingredientIds) {
-      const info: IngredientInfo = ingredients[id]
-      if (info.alwaysAvailable) expect(defaultStock[id], id).toBe(true)
-    }
+    for (const id of ingredientIds) expect(defaultStock[id], id).toBeGreaterThan(0)
   })
 })
 

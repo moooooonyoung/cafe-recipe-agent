@@ -5,7 +5,7 @@ import type { Options } from '../data/types'
 // 테스트용: 기본 재고에서 주어진 재료만 품절로 만든다
 export function soldOut(...ids: IngredientId[]): Stock {
   const stock = { ...defaultStock }
-  for (const id of ids) stock[id] = false
+  for (const id of ids) stock[id] = 0
   return stock
 }
 

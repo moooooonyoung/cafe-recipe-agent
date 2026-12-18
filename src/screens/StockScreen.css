@@ -48,10 +48,10 @@
   font-weight: var(--font-weight-bold);
 }
 
-/* 재료 카드: 한 장이 곧 토글 버튼. 가로 태블릿에서 4열, 넓은 노트북에서 5열 */
+/* 재료 카드: 이름, 남은 잔 수, 조절 버튼 3개. 가로 태블릿에서 4열 */
 .stock__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--space-3);
   margin: var(--space-5) 0 0;
   padding: 0;
@@ -61,16 +61,11 @@
 .stock-item {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: 96px;
-  padding: var(--space-4) var(--space-5);
+  gap: var(--space-2);
+  padding: var(--space-4);
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius);
   background: var(--color-surface);
-  text-align: left;
-  transition: background-color 120ms, border-color 120ms;
 }
 
 .stock-item__name {
@@ -94,18 +89,24 @@
   font-weight: var(--font-weight-bold);
 }
 
-.stock-item:active {
-  transform: scale(0.98);
+/* 부족: 빨강(품절)·노랑(대체 필요)은 쓰지 않고 굵은 테두리와 ⚠ 글자로 알린다 */
+.stock-item--low {
+  border-color: var(--color-ink);
 }
 
-@media (hover: hover) {
-  .stock-item:not(.stock-item--out):hover {
-    border-color: var(--color-ink-muted);
-  }
+.stock-item--low .stock-item__state {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .stock-item:active {
-    transform: none;
-  }
+.stock-item__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.stock-item__actions .btn {
+  flex: 1;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding-inline: var(--space-2);
 }

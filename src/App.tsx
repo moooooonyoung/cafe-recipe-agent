@@ -16,12 +16,12 @@ type Screen =
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'menu' })
-  const { stock, toggle, reset } = useStock()
+  const { stock, set, reset } = useStock()
   const toMenu = () => setScreen({ name: 'menu' })
 
   switch (screen.name) {
     case 'stock':
-      return <StockScreen stock={stock} onToggle={toggle} onReset={reset} onBack={toMenu} />
+      return <StockScreen stock={stock} onChange={set} onReset={reset} onBack={toMenu} />
     case 'options':
       return (
         <OptionsScreen

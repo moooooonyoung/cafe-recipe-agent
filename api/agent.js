@@ -221,24 +221,30 @@ var menus = [
   chamomileTea
 ];
 
-// src/data/stock.ts
-var defaultStock = {
-  espresso: true,
-  milk: true,
-  oat_milk: true,
-  soy_milk: true,
-  ice: true,
-  water: true,
-  sparkling_water: true,
-  syrup: true,
-  vanilla_syrup: true,
-  chocolate_sauce: true,
-  matcha_powder: true,
-  strawberry_puree: true,
-  lemon_syrup: true,
-  grapefruit_syrup: true,
-  chamomile_teabag: true
+// src/data/ingredients.ts
+var ingredients = {
+  espresso: { unit: "shot" },
+  milk: { unit: "ml" },
+  oat_milk: { unit: "ml" },
+  soy_milk: { unit: "ml" },
+  ice: { unit: "g" },
+  water: { unit: "ml", alwaysAvailable: true },
+  sparkling_water: { unit: "ml" },
+  syrup: { unit: "pump" },
+  vanilla_syrup: { unit: "pump" },
+  chocolate_sauce: { unit: "pump" },
+  matcha_powder: { unit: "g" },
+  strawberry_puree: { unit: "g" },
+  lemon_syrup: { unit: "ml" },
+  grapefruit_syrup: { unit: "ml" },
+  chamomile_teabag: { unit: "ea" }
 };
+
+// src/data/stock.ts
+var DEFAULT_SERVINGS = 20;
+var defaultStock = Object.fromEntries(
+  Object.keys(ingredients).map((id) => [id, DEFAULT_SERVINGS])
+);
 
 // src/i18n/ko/josa.ts
 function euro(word) {
@@ -340,11 +346,14 @@ var ko = {
   stock: {
     title: "재고 관리",
     back: "메뉴로 돌아가기",
-    hint: "재료를 누르면 있음과 품절이 바뀝니다",
-    inStock: "있음",
+    hint: "숫자는 앞으로 만들 수 있는 잔 수입니다",
     soldOut: "품절",
-    allInStock: "모두 있음",
-    soldOutCount: (n) => `품절 ${n}개`,
+    refill: "채우기",
+    servings: (n) => `${n}잔`,
+    low: (n) => `부족 · ${n}잔`,
+    summary: (soldOut, low) => soldOut === 0 && low === 0 ? "모두 충분" : `품절 ${soldOut}개 · 부족 ${low}개`,
+    decrease: (name) => `${name} 1잔 줄이기`,
+    increase: (name) => `${name} 1잔 늘리기`,
     reset: "초기화",
     resetAsk: "기본 재고로 되돌릴까요?",
     resetCancel: "취소"
@@ -419,29 +428,10 @@ var substitutions = {
   syrup: [{ id: "vanilla_syrup" }]
 };
 
-// src/data/ingredients.ts
-var ingredients = {
-  espresso: { unit: "shot" },
-  milk: { unit: "ml" },
-  oat_milk: { unit: "ml" },
-  soy_milk: { unit: "ml" },
-  ice: { unit: "g" },
-  water: { unit: "ml", alwaysAvailable: true },
-  sparkling_water: { unit: "ml" },
-  syrup: { unit: "pump" },
-  vanilla_syrup: { unit: "pump" },
-  chocolate_sauce: { unit: "pump" },
-  matcha_powder: { unit: "g" },
-  strawberry_puree: { unit: "g" },
-  lemon_syrup: { unit: "ml" },
-  grapefruit_syrup: { unit: "ml" },
-  chamomile_teabag: { unit: "ea" }
-};
-
 // src/logic/stock.ts
 function isAvailable(id, stock) {
   const info = ingredients[id];
-  return info.alwaysAvailable === true || stock[id];
+  return info.alwaysAvailable === true || stock[id] > 0;
 }
 
 // src/logic/substitution.ts

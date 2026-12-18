@@ -22,6 +22,7 @@ Node is installed through nvm, so a non-interactive shell needs `. ~/.nvm/nvm.sh
 - `npm run check`: type-check (`tsc --noEmit`), run all Vitest tests, production build, a scan of `dist/` for the API key and SDK (`scripts/check-dist.mjs`), then `build:api`. Use this one to verify a change instead of running them separately.
 - `npm run build:api`: bundle `src/agent/handler.ts` into `api/agent.js`. That file is generated but committed (Vercel needs it); never edit it by hand, and commit it together with any `src` change that alters it.
 - `node --env-file=.env.local scripts/smoke-gemini.mjs`: check that the real Gemini key and model can do a function-calling round trip (2 API calls).
+- `npm run eval`: score `eval/orders.json` against the real model (about 10 minutes, 100–200 API calls). Results go to `eval/results/` and a rerun resumes; `-- --only N01,S07` reruns some cases.
 - `npm test`: run all Vitest tests once; `npm run test:watch` for watch mode
 - Single test file: `npx vitest run src/i18n/i18n.test.ts`; by test name: `npx vitest run -t "<name>"`
 

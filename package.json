@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build:api": "esbuild src/agent/handler.ts --bundle --platform=node --format=esm --target=node24 --packages=external --charset=utf8 --outfile=api/agent.js",
+    "eval": "npm run build:api && esbuild eval/run.ts --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.cache/eval.mjs && node --env-file=.env.local node_modules/.cache/eval.mjs",
     "check": "tsc --noEmit && vitest run && vite build && node scripts/check-dist.mjs && npm run build:api"
   },
   "dependencies": {

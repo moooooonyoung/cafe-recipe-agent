@@ -13,6 +13,7 @@
     "check": "tsc --noEmit && vitest run && vite build && npm run build:api"
   },
   "dependencies": {
+    "@google/genai": "^3.11.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

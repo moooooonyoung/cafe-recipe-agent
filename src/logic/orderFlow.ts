@@ -31,9 +31,10 @@ export type OrderState = {
   trace: TraceStep[]
   notice?: OrderNotice
   input?: string // 마지막으로 해석한 문장(손님이 뭐라고 했는지 다시 볼 수 있게)
+  takeout: boolean // 주문 전체의 매장/포장
 }
 
-export const emptyOrder: OrderState = { drafts: [], items: [], skipped: [], rejected: [], trace: [] }
+export const emptyOrder: OrderState = { drafts: [], items: [], skipped: [], rejected: [], trace: [], takeout: false }
 
 // 확인할 것이 남은 잔이나 아직 만들지 않은 잔이 있다
 export const hasOpenOrder = (state: OrderState) => state.drafts.length > 0 || state.items.some((item) => !item.done)
@@ -85,7 +86,17 @@ export function receive(state: OrderState, result: AgentResult, stock: Stock): {
     case 'ask':
       // 새 주문이 이전 주문을 대신한다
       return {
-        state: settle({ ...emptyOrder, drafts: result.drinks, skipped, rejected: result.rejected ?? [], trace }, stock),
+        state: settle(
+          {
+            ...emptyOrder,
+            drafts: result.drinks,
+            skipped,
+            rejected: result.rejected ?? [],
+            takeout: result.takeout ?? false,
+            trace,
+          },
+          stock,
+        ),
       }
     case 'reject':
       // 거부와 부족 재료 질문은 진행 중인 주문을 지우지 않는다

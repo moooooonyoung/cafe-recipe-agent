@@ -52,6 +52,7 @@ export default function App() {
           onSubmit={submit}
           onAnswer={(index, reply) => setOrder(answer(order, index, reply, stock))}
           onMake={(index) => setScreen({ name: 'orderGuide', index })}
+          onTakeout={(takeout) => setOrder({ ...order, takeout })}
           onBack={toMenu}
         />
       )
@@ -66,6 +67,7 @@ export default function App() {
           menuId={drink.menuId}
           options={drink}
           memos={drink.memos}
+          takeout={order.takeout}
           stock={stock}
           decisions={decisions}
           onDecisions={(next) => updateItem(screen.index, { decisions: next })}

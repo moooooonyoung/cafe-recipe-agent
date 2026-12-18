@@ -22,13 +22,15 @@ type Props = {
   onSubmit: (text: string) => Promise<boolean>
   onAnswer: (index: number, reply: Answer) => void
   onMake: (index: number) => void
+  onTakeout: (takeout: boolean) => void
   onBack: () => void
 }
 
 const t = strings.order
 const tempOrder: readonly Temperature[] = ['ice', 'hot']
 
-export default function OrderScreen({ order, stock, loading, failed, onSubmit, onAnswer, onMake, onBack }: Props) {
+export default function OrderScreen(props: Props) {
+  const { order, stock, loading, failed, onSubmit, onAnswer, onMake, onTakeout, onBack } = props
   const [text, setText] = useState('')
 
   return (
@@ -86,6 +88,24 @@ export default function OrderScreen({ order, stock, loading, failed, onSubmit, o
               {t.skipped[request]}
             </p>
           ))}
+
+          {/* 주문마다 매장/포장. 색이 아니라 ✓와 눌린 상태로 구분한다 */}
+          {(order.drafts.length > 0 || order.items.length > 0) && (
+            <div className="order__place" role="group" aria-label={t.placeLabel}>
+              {([false, true] as const).map((takeout) => (
+                <button
+                  key={String(takeout)}
+                  type="button"
+                  className={order.takeout === takeout ? 'btn btn--primary' : 'btn'}
+                  aria-pressed={order.takeout === takeout}
+                  onClick={() => onTakeout(takeout)}
+                >
+                  {order.takeout === takeout && '✓ '}
+                  {takeout ? t.place.takeout : t.place.dineIn}
+                </button>
+              ))}
+            </div>
+          )}
 
           {order.drafts.length > 0 && <Questions drafts={order.drafts} stock={stock} onAnswer={onAnswer} />}
           {order.items.length > 0 && <DrinkList order={order} stock={stock} disabled={loading} onMake={onMake} />}
@@ -230,6 +250,7 @@ function DrinkList({ order, stock, disabled, onMake }: ListProps) {
             <li key={index} className={`drink drink--row${done ? ' drink--done' : ''}`}>
               <div className="drink__info">
                 <DrinkName drink={drink} />
+                {order.takeout && <span className="memo">{t.place.takeout}</span>}
                 {status === 'substitute' && (
                   <span className="badge badge--sub">{substituteReasons(lines).join(', ')}</span>
                 )}

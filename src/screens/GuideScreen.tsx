@@ -22,6 +22,7 @@ type Props = {
   options: Options
   stock: Stock
   memos?: readonly Memo[]
+  takeout?: boolean
   // [대체 적용] / [취소] 결정. 완성할 때 실제로 쓴 재료를 차감하려고 App이 들고 있다
   decisions: Decisions
   onDecisions: (next: Decisions) => void
@@ -61,6 +62,7 @@ export default function GuideScreen(props: Props) {
           {summary.slice(1).map((part) => (
             <span key={part}>{part}</span>
           ))}
+          {props.takeout && <span className="guide__memo">{strings.order.place.takeout}</span>}
           {/* 요청 메모: 수치는 바꾸지 않고 여기에만 표시한다 */}
           {memos.map((memo) => (
             <span key={memo} className="guide__memo">

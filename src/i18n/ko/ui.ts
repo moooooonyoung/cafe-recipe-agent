@@ -122,6 +122,8 @@ export const ko = {
     acceptHot: '네, 따뜻하게',
     removeDrink: '이 잔 빼기',
     listTitle: '주문한 음료',
+    place: { dineIn: '매장', takeout: '포장' },
+    placeLabel: '매장 또는 포장',
     make: '만들기',
     done: '✓ 완성',
     completed: '주문을 완료하고 재고를 차감했어요',

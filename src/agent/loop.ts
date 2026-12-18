@@ -13,6 +13,7 @@ import {
   type TraceStep,
 } from '../logic/order'
 import { markOfferHot } from '../logic/offerHot'
+import { saidTakeout } from './takeout'
 import { runTool } from './tools'
 import { isComplete, validateDrinks } from './validate'
 
@@ -73,6 +74,7 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
   if ('reject' in result) return reject(result.reject)
   const allSkipped = [...new Set([...skipped, ...result.skipped])]
   const notice = {
+    ...(saidTakeout(input.text) && { takeout: true as const }),
     ...(allSkipped.length > 0 && { skipped: allSkipped }),
     ...(result.rejected.length > 0 && { rejected: result.rejected }),
   }

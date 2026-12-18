@@ -67,6 +67,11 @@
   overflow-wrap: anywhere;
 }
 
+.order__place {
+  display: flex;
+  gap: var(--space-3);
+}
+
 .order__heading {
   margin: 0 0 var(--space-2);
   color: var(--color-ink-muted);

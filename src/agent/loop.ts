@@ -10,7 +10,7 @@ import {
   type RejectReason,
   type TraceStep,
 } from '../logic/order'
-import { markOfferHot } from './offerHot'
+import { markOfferHot } from '../logic/offerHot'
 import { runTool } from './tools'
 import { isComplete, validateDrinks } from './validate'
 

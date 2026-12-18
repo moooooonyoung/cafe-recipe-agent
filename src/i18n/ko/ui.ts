@@ -1,5 +1,7 @@
 import type { Unit } from '../../data/ingredients'
 import type { Category, ExtraShots, FillLevel, Size, Sweetness, Temperature } from '../../data/types'
+import type { Memo, RejectReason, SkippedRequest } from '../../logic/order'
+import type { Status } from '../../logic/status'
 import { euro } from './josa'
 
 // 화면에 보이는 한국어 문구. 영어를 추가하면 en.ts를 같은 모양으로 만든다.
@@ -74,6 +76,8 @@ export const ko = {
     },
     done: '✓ 완료',
     toMenu: '메뉴로 돌아가기',
+    toOrder: '주문으로 돌아가기',
+    complete: '음료 완성 · 재고 차감',
   },
   // 메뉴 선택 화면
   menu: {
@@ -87,6 +91,68 @@ export const ko = {
     blocked: '✕ 제조 불가',
     tempOff: '불가', // 안 되는 온도 칩(취소선)을 화면 낭독기에 알린다
   },
+  // 요청 메모
+  memo: {
+    less_ice: '얼음 적게',
+    more_ice: '얼음 많이',
+    light: '연하게',
+    strong: '진하게',
+  } satisfies Record<Memo, string>,
+  // 주문 입력 화면
+  order: {
+    open: '주문 입력',
+    cups: '잔',
+    openPending: (n: number) => `주문 ${n}잔 남음`,
+    title: '주문 입력',
+    back: '메뉴로 돌아가기',
+    label: '손님 주문',
+    placeholder: '예: 아아 큰 거 두 잔, 하나는 샷 추가',
+    submit: '주문 해석',
+    loading: '해석하는 중…',
+    error: '주문을 해석하지 못했어요. 다시 시도하거나 메뉴에서 직접 골라 주세요.',
+    askTitle: '손님께 확인해 주세요',
+    askTemp: '온도는요?',
+    askSize: '사이즈는요?',
+    offerHot: '얼음이 없어 따뜻하게 드릴까요?',
+    acceptHot: '네, 따뜻하게',
+    removeDrink: '이 잔 빼기',
+    listTitle: '주문한 음료',
+    make: '만들기',
+    done: '✓ 완성',
+    completed: '주문을 완료하고 재고를 차감했어요',
+    cannotComplete: '대체를 정하지 않았거나 만들 수 없는 음료가 있어 차감하지 않았어요. 음료를 눌러 확인해 주세요',
+    skipped: { whip: '휘핑은 지원하지 않는 요청이에요. 음료만 진행해요' } satisfies Record<SkippedRequest, string>,
+    reject: {
+      decaf: '디카페인은 지원하지 않아요',
+      milk_change: '이 메뉴는 우유를 바꿀 수 없어요',
+      menu: '없는 메뉴예요',
+      option: '이 메뉴에 없는 옵션이에요',
+      too_many: '한 번에 10잔까지 입력할 수 있어요',
+      not_order: '주문으로 알아듣지 못했어요',
+      other: '지원하지 않는 요청이에요',
+    } satisfies Record<RejectReason, string>,
+  },
+  // 에이전트 작업 기록 패널
+  trace: {
+    title: '에이전트 작업 기록',
+    empty: '주문을 입력하면 사용한 도구가 순서대로 보여요',
+    noMenu: '찾는 메뉴 없음',
+    status: { ok: '가능', substitute: '대체 필요', blocked: '제조 불가' } satisfies Record<Status, string>,
+    servings: (n: number) => `${n}잔분`,
+    noSubstitute: '대체 재료 없음',
+    askStaff: '온도·사이즈 되묻기',
+    completeOrder: '주문 완료 요청',
+    low: (names: string) => `${names} 부족`,
+    noLow: '부족한 재료 없음',
+    check: '확인',
+    checkResult: {
+      ask: '빠진 항목 되묻기',
+      offer_hot: '얼음 부족 → HOT 제안',
+      reject: '지원하지 않는 요청 거부',
+    },
+  },
+  // 부족 경고 한 줄
+  lowStock: (list: string) => `⚠ 부족: ${list}`,
   // 재고 관리 화면
   stock: {
     title: '재고 관리',

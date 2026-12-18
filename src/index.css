@@ -131,6 +131,12 @@ button {
   color: var(--color-danger-ink);
 }
 
+/* 부족 경고: 빨강(품절)·노랑(대체 필요)은 쓰지 않는다 */
+.low-stock {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
 .btn:disabled {
   border-color: var(--color-line);
   color: var(--color-ink-disabled);

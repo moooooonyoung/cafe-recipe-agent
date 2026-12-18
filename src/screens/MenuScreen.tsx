@@ -3,22 +3,29 @@ import type { Stock } from '../data/stock'
 import type { Temperature } from '../data/types'
 import { menuText, strings } from '../i18n'
 import { menuStatus, unavailableTemps } from '../logic/status'
+import LowStockLine from './LowStockLine'
 import './MenuScreen.css'
 
 type Props = {
   stock: Stock
   onOpenStock: () => void
+  onOpenOrder: () => void
+  pendingCount: number // 아직 완성하지 않은 주문 잔 수
   onSelect: (menuId: MenuId) => void
 }
 
 const t = strings.menu
 const tempOrder: readonly Temperature[] = ['ice', 'hot']
 
-export default function MenuScreen({ stock, onOpenStock, onSelect }: Props) {
+export default function MenuScreen({ stock, onOpenStock, onOpenOrder, pendingCount, onSelect }: Props) {
   return (
     <main className="menu">
       <header className="menu__header">
         <h1 className="menu__title">{strings.appTitle}</h1>
+        <LowStockLine stock={stock} />
+        <button type="button" className="btn btn--primary" onClick={onOpenOrder}>
+          {pendingCount > 0 ? strings.order.openPending(pendingCount) : strings.order.open}
+        </button>
         <button type="button" className="btn" onClick={onOpenStock}>
           {t.openStock}
         </button>

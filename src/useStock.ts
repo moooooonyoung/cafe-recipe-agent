@@ -17,5 +17,6 @@ export function useStock() {
     stock,
     set: (id: IngredientId, servings: number) => update(setServings(stock, id, servings)),
     reset: () => update(resetStock()),
+    replace: update, // 음료를 완성해 여러 재료가 한꺼번에 바뀔 때
   }
 }

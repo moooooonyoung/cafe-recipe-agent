@@ -818,7 +818,7 @@ function createGemini() {
   };
 }
 
-// src/agent/offerHot.ts
+// src/logic/offerHot.ts
 function markOfferHot(drinks, stock) {
   const orders = drinks.map((d) => ({
     menu: getMenu(d.menuId),

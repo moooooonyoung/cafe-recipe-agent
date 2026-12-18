@@ -4,12 +4,12 @@ import type { Stock } from '../data/stock'
 import type { Options } from '../data/types'
 import { ingredientNames, menuText, strings, substitutionNotes } from '../i18n'
 import { blockedCause, currentStepIndex, guideStage, pendingSuggestion, toggleDone } from '../logic/guide'
+import type { Memo } from '../logic/order'
 import { optionSummary } from '../logic/summary'
 import { blockedReason } from '../logic/status'
 import { formatAmount, guideSteps } from '../logic/steps'
 import {
   applySubstitution,
-  noDecisions,
   rejectSubstitution,
   resolveOrder,
   type Decisions,
@@ -21,16 +21,24 @@ type Props = {
   menuId: MenuId
   options: Options
   stock: Stock
-  onChangeOptions: () => void
-  onFinish: () => void
+  memos?: readonly Memo[]
+  // [대체 적용] / [취소] 결정. 완성할 때 실제로 쓴 재료를 차감하려고 App이 들고 있다
+  decisions: Decisions
+  onDecisions: (next: Decisions) => void
+  // 주문에서 열었으면 '주문으로', 메뉴에서 열었으면 '옵션 바꾸기'
+  fromOrder?: boolean
+  onBack: () => void
+  onExit?: () => void // 메뉴에서 열었을 때: 제조 불가면 바로 메뉴로
+  onComplete: (lines: ResolvedLine[]) => void
 }
 
 const t = strings.guide
 
-export default function GuideScreen({ menuId, options, stock, onChangeOptions, onFinish }: Props) {
+export default function GuideScreen(props: Props) {
+  const { menuId, options, stock, memos = [], decisions, onDecisions: setDecisions, fromOrder, onBack } = props
   const menu = getMenu(menuId)
-  // [대체 적용] / [취소] 결정과 체크한 단계는 이 화면이 열려 있는 동안만 기억한다
-  const [decisions, setDecisions] = useState<Decisions>(noDecisions)
+  const editLabel = fromOrder ? t.toOrder : t.editOptions
+  // 체크한 단계는 이 화면이 열려 있는 동안만 기억한다
   const [done, setDone] = useState<ReadonlySet<number>>(new Set())
 
   const lines = resolveOrder(menu, options, stock, decisions)
@@ -44,7 +52,7 @@ export default function GuideScreen({ menuId, options, stock, onChangeOptions, o
   return (
     <main className="guide">
       {/* 맨 위 옵션 요약: 크게 보여주고, 누르면 옵션 화면으로 돌아가 바꾼다 */}
-      <button type="button" className="guide__bar" onClick={onChangeOptions}>
+      <button type="button" className="guide__bar" onClick={onBack}>
         <span className="guide__name">{menuText[menuId].name}</span>
         <span className="guide__summary">
           {/* 요약의 첫 항목은 온도: 색과 글자(ICE ❄️ / HOT 🔥)를 함께 쓴다 */}
@@ -52,8 +60,14 @@ export default function GuideScreen({ menuId, options, stock, onChangeOptions, o
           {summary.slice(1).map((part) => (
             <span key={part}>{part}</span>
           ))}
+          {/* 요청 메모: 수치는 바꾸지 않고 여기에만 표시한다 */}
+          {memos.map((memo) => (
+            <span key={memo} className="guide__memo">
+              {strings.memo[memo]}
+            </span>
+          ))}
         </span>
-        <span className="guide__edit">{t.editOptions}</span>
+        <span className="guide__edit">{editLabel}</span>
       </button>
 
       {stage === 'suggest' && pending?.candidate && (
@@ -83,12 +97,14 @@ export default function GuideScreen({ menuId, options, stock, onChangeOptions, o
               <p className="guide__blocked-reason">{blockedReason(lines)}</p>
               <p>{t.blockedHint[blockedCause(lines)]}</p>
               <div className="guide__blocked-actions">
-                <button type="button" className="btn btn--primary" onClick={onChangeOptions}>
-                  {t.editOptions}
+                <button type="button" className="btn btn--primary" onClick={onBack}>
+                  {editLabel}
                 </button>
-                <button type="button" className="btn" onClick={onFinish}>
-                  {t.toMenu}
-                </button>
+                {props.onExit && (
+                  <button type="button" className="btn" onClick={props.onExit}>
+                    {t.toMenu}
+                  </button>
+                )}
               </div>
             </div>
           ) : (
@@ -122,8 +138,8 @@ export default function GuideScreen({ menuId, options, stock, onChangeOptions, o
               {finished && (
                 <div className="guide__done" role="status">
                   <p className="guide__done-title">{t.done}</p>
-                  <button type="button" className="btn btn--primary guide__finish" onClick={onFinish}>
-                    {t.toMenu}
+                  <button type="button" className="btn btn--primary guide__finish" onClick={() => props.onComplete(lines)}>
+                    {t.complete}
                   </button>
                 </div>
               )}

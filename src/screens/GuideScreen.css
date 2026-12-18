@@ -49,6 +49,12 @@
   font-size: var(--font-size-summary);
 }
 
+.guide__memo {
+  padding: 0 var(--space-3);
+  border: var(--border) dashed var(--color-ink);
+  border-radius: 8px;
+}
+
 .guide__edit {
   color: var(--color-ink-muted);
 }

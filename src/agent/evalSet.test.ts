@@ -6,7 +6,7 @@ import { planDrinks } from '../logic/inventory'
 import type { DraftDrink } from '../logic/order'
 import { parseStock } from '../logic/stockStorage'
 import { statusOf } from '../logic/status'
-import { markOfferHot } from './offerHot'
+import { markOfferHot } from '../logic/offerHot'
 import { isComplete } from './validate'
 
 const drinksOf = (c: (typeof cases)[number]) => ('drinks' in c.expect ? (c.expect.drinks as DraftDrink[]) : [])

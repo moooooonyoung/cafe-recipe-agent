@@ -1,34 +1,86 @@
 import { useState } from 'react'
 import type { MenuId } from './data/menus'
 import type { Options } from './data/types'
+import { completeDrink } from './logic/inventory'
+import { answer, type OrderItem } from './logic/orderFlow'
+import { noDecisions, type Decisions, type ResolvedLine } from './logic/substitution'
 import GuideScreen from './screens/GuideScreen'
 import MenuScreen from './screens/MenuScreen'
 import OptionsScreen from './screens/OptionsScreen'
+import OrderScreen from './screens/OrderScreen'
 import StockScreen from './screens/StockScreen'
+import { useOrder } from './useOrder'
 import { useStock } from './useStock'
 
 // 라우팅 라이브러리 없이 화면 상태로 전환한다.
 type Screen =
   | { name: 'menu' }
   | { name: 'stock' }
+  | { name: 'order' }
   | { name: 'options'; menuId: MenuId }
-  | { name: 'guide'; menuId: MenuId; options: Options }
+  | { name: 'guide'; menuId: MenuId; options: Options; decisions: Decisions }
+  | { name: 'orderGuide'; index: number }
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'menu' })
-  const { stock, set, reset } = useStock()
+  const { stock, set, reset, replace } = useStock()
+  const { order, setOrder, submit, loading, failed } = useOrder(stock, replace)
   const toMenu = () => setScreen({ name: 'menu' })
+  const toOrder = () => setScreen({ name: 'order' })
+
+  // 음료 1잔 완성: 실제로 쓴 재료를 1잔분씩 차감한다
+  function deduct(lines: ResolvedLine[]) {
+    const next = completeDrink(stock, lines)
+    if (next) replace(next)
+  }
+
+  function updateItem(index: number, patch: Partial<OrderItem>) {
+    setOrder({ ...order, items: order.items.map((item, i) => (i === index ? { ...item, ...patch } : item)) })
+  }
 
   switch (screen.name) {
     case 'stock':
       return <StockScreen stock={stock} onChange={set} onReset={reset} onBack={toMenu} />
+    case 'order':
+      return (
+        <OrderScreen
+          order={order}
+          stock={stock}
+          loading={loading}
+          failed={failed}
+          onSubmit={submit}
+          onAnswer={(index, reply) => setOrder(answer(order, index, reply, stock))}
+          onMake={(index) => setScreen({ name: 'orderGuide', index })}
+          onBack={toMenu}
+        />
+      )
+    case 'orderGuide': {
+      const { drink, decisions } = order.items[screen.index]
+      return (
+        <GuideScreen
+          menuId={drink.menuId}
+          options={drink}
+          memos={drink.memos}
+          stock={stock}
+          decisions={decisions}
+          onDecisions={(next) => updateItem(screen.index, { decisions: next })}
+          fromOrder
+          onBack={toOrder}
+          onComplete={(lines) => {
+            deduct(lines)
+            updateItem(screen.index, { done: true })
+            toOrder()
+          }}
+        />
+      )
+    }
     case 'options':
       return (
         <OptionsScreen
           menuId={screen.menuId}
           stock={stock}
           onBack={toMenu}
-          onStart={(options) => setScreen({ name: 'guide', menuId: screen.menuId, options })}
+          onStart={(options) => setScreen({ name: 'guide', menuId: screen.menuId, options, decisions: noDecisions })}
         />
       )
     case 'guide':
@@ -37,8 +89,14 @@ export default function App() {
           menuId={screen.menuId}
           options={screen.options}
           stock={stock}
-          onChangeOptions={() => setScreen({ name: 'options', menuId: screen.menuId })}
-          onFinish={toMenu}
+          decisions={screen.decisions}
+          onDecisions={(decisions) => setScreen({ ...screen, decisions })}
+          onBack={() => setScreen({ name: 'options', menuId: screen.menuId })}
+          onExit={toMenu}
+          onComplete={(lines) => {
+            deduct(lines)
+            toMenu()
+          }}
         />
       )
     default:
@@ -46,6 +104,8 @@ export default function App() {
         <MenuScreen
           stock={stock}
           onOpenStock={() => setScreen({ name: 'stock' })}
+          onOpenOrder={toOrder}
+          pendingCount={order.items.filter((item) => !item.done).length}
           onSelect={(menuId) => setScreen({ name: 'options', menuId })}
         />
       )

@@ -29,12 +29,19 @@ const drinkSchema = object(
     sweetness: oneOf(sweetnessLevels),
     sweetnessEvidence: { type: 'string', description: '당도를 말한, 주문 문장에 있는 그대로의 표현' },
     memos: { type: 'array', items: oneOf(memos) },
+    unsupported: {
+      type: 'array',
+      items: oneOf([...rejectReasons, ...skippableRequests]),
+      description: '이 잔에 지원하지 않는 요청이 있으면 적는다',
+    },
   },
-  ['menuId'],
+  // 없는 메뉴라면 menuId를 비우고 unsupported에 menu를 적는다
+  [],
 )
 const drinksSchema = { type: 'array', items: drinkSchema, maxItems: MAX_DRINKS, description: '음료 1잔마다 항목 1개' }
 
-const unsupportedSchema = { type: 'array', items: oneOf([...rejectReasons, ...skippableRequests]) }
+// 음료에 붙지 않는 것만. 음료에 대한 요청은 그 잔의 unsupported에 적게 해야 다른 잔이 살아남는다.
+const unsupportedSchema = { type: 'array', items: oneOf(['not_order']) }
 
 export const declarations: FunctionDeclaration[] = [
   {
@@ -97,8 +104,13 @@ function searchMenu(query: string): MenuId[] {
     return Math.max(0, ...terms.filter((term) => q.includes(term)).map((term) => term.length))
   })
   const best = Math.max(...matched)
-  if (best > 0) return menuIds.filter((_, i) => matched[i] === best)
-  return menuIds.filter((id) => squash(menuText[id].name).includes(q))
+  const hits =
+    best > 0
+      ? menuIds.filter((_, i) => matched[i] === best)
+      : menuIds.filter((id) => squash(menuText[id].name).includes(q))
+  // 그냥 "라떼"라고만 검색해도 "~ 오트로"일 수 있으니 오트 라떼를 후보에 남긴다
+  if (hits.length === 1 && hits[0] === 'latte' && !q.includes(squash(menuText.latte.name))) hits.push('oat_latte')
+  return hits
 }
 
 function describeMenu(id: MenuId) {

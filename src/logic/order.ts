@@ -31,6 +31,9 @@ export type RejectReason = (typeof rejectReasons)[number] | 'no_order'
 export const skippableRequests = ['whip'] as const
 export type SkippedRequest = (typeof skippableRequests)[number]
 
+// 지원하지 않아 뺀 잔. 메뉴를 알 수 없으면 menuId가 없다.
+export type RejectedDrink = { menuId?: MenuId; reason: RejectReason }
+
 // 에이전트 작업 기록 한 줄. 'check'는 모델이 부른 도구가 아니라 코드의 안전장치가 내린 판단이다.
 export type TraceStep =
   | { tool: 'search_menu'; menuIds: MenuId[] }
@@ -42,8 +45,8 @@ export type TraceStep =
   | { tool: 'check'; result: 'ask' | 'offer_hot' | 'reject' }
 
 export type AgentOutcome =
-  | { kind: 'order'; drinks: DrinkOrder[]; skipped?: SkippedRequest[] }
-  | { kind: 'ask'; drinks: DraftDrink[]; skipped?: SkippedRequest[] }
+  | { kind: 'order'; drinks: DrinkOrder[]; skipped?: SkippedRequest[]; rejected?: RejectedDrink[] }
+  | { kind: 'ask'; drinks: DraftDrink[]; skipped?: SkippedRequest[]; rejected?: RejectedDrink[] }
   | { kind: 'complete' }
   | { kind: 'low_stock' }
   | { kind: 'reject'; reason: RejectReason }

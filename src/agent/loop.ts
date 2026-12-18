@@ -38,7 +38,8 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
     return { kind: 'reject', reason }
   }
 
-  // 빼고 진행할 수 있는 요청(휘핑)은 알려만 주고, 그 밖의 지원하지 않는 요청은 주문 전체를 거부한다
+  // 지원하지 않는 요청은 잔마다 받는다(validate.ts). 그런데도 주문 전체에 적었다면 어느 잔인지 알 수 없으니
+  // 휘핑처럼 빼도 되는 것만 넘기고, 나머지는 잘못 만들지 않게 전체를 거부한다
   const unsupported = Array.isArray(call.args.unsupported) ? call.args.unsupported : []
   const skipped = skippableRequests.filter((r) => unsupported.includes(r))
   const blocking = unsupported.find((r) => !skippableRequests.some((s) => s === r))
@@ -46,7 +47,12 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
 
   const result = validateDrinks(call.args.drinks, input.text)
   if ('reject' in result) return reject(result.reject)
-  const notice = skipped.length > 0 ? { skipped } : {}
+  const allSkipped = [...new Set([...skipped, ...result.skipped])]
+  const notice = {
+    ...(allSkipped.length > 0 && { skipped: allSkipped }),
+    ...(result.rejected.length > 0 && { rejected: result.rejected }),
+  }
+  if (result.rejected.length > 0) trace.push({ tool: 'check', result: 'reject' })
 
   // 되물을지는 모델이 아니라 코드가 정한다
   const drinks = markOfferHot(result.drinks, input.stock)

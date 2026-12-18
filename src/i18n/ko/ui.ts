@@ -122,6 +122,8 @@ export const ko = {
     completed: '주문을 완료하고 재고를 차감했어요',
     cannotComplete:
       '확인할 질문이 남았거나, 대체를 정하지 않았거나 만들 수 없는 음료가 있어 차감하지 않았어요',
+    rejectedDrink: (name: string, reason: string) => `✕ ${name} 1잔은 빼요 · ${reason}`,
+    unknownDrink: '음료',
     skipped: { whip: '휘핑은 지원하지 않는 요청이에요. 음료만 진행해요' } satisfies Record<SkippedRequest, string>,
     reject: {
       decaf: '디카페인은 지원하지 않아요',

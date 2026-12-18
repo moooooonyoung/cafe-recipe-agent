@@ -4,7 +4,15 @@ import type { Stock } from '../data/stock'
 import type { Size, Temperature } from '../data/types'
 import { completeDrink, lowStock } from './inventory'
 import { markOfferHot } from './offerHot'
-import type { AgentResult, DraftDrink, DrinkOrder, RejectReason, SkippedRequest, TraceStep } from './order'
+import type {
+  AgentResult,
+  DraftDrink,
+  DrinkOrder,
+  RejectedDrink,
+  RejectReason,
+  SkippedRequest,
+  TraceStep,
+} from './order'
 import { noDecisions, resolveOrder, type Decisions } from './substitution'
 
 export type OrderItem = { drink: DrinkOrder; decisions: Decisions; done: boolean }
@@ -19,11 +27,12 @@ export type OrderState = {
   drafts: DraftDrink[] // 되묻는 중인 잔
   items: OrderItem[] // 확정된 주문
   skipped: SkippedRequest[]
+  rejected: RejectedDrink[] // 지원하지 않아 뺀 잔
   trace: TraceStep[]
   notice?: OrderNotice
 }
 
-export const emptyOrder: OrderState = { drafts: [], items: [], skipped: [], trace: [] }
+export const emptyOrder: OrderState = { drafts: [], items: [], skipped: [], rejected: [], trace: [] }
 
 // 확인할 것이 남은 잔이나 아직 만들지 않은 잔이 있다
 export const hasOpenOrder = (state: OrderState) => state.drafts.length > 0 || state.items.some((item) => !item.done)
@@ -73,7 +82,9 @@ export function receive(state: OrderState, result: AgentResult, stock: Stock): {
     case 'order':
     case 'ask':
       // 새 주문이 이전 주문을 대신한다
-      return { state: settle({ ...emptyOrder, drafts: result.drinks, skipped, trace }, stock) }
+      return {
+        state: settle({ ...emptyOrder, drafts: result.drinks, skipped, rejected: result.rejected ?? [], trace }, stock),
+      }
     case 'reject':
       // 거부와 부족 재료 질문은 진행 중인 주문을 지우지 않는다
       return { state: { ...state, trace, notice: { kind: 'reject', reason: result.reason } } }

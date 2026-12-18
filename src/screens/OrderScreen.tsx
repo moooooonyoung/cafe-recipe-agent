@@ -70,6 +70,12 @@ export default function OrderScreen({ order, stock, loading, failed, onSubmit, o
             </p>
           )}
           {order.notice && <Notice notice={order.notice} />}
+          {/* 안 되는 잔만 알리고 나머지는 아래에 진행한다 */}
+          {order.rejected.map(({ menuId, reason }, i) => (
+            <p key={i} className="badge badge--danger" role="alert">
+              {t.rejectedDrink(menuId ? menuText[menuId].name : t.unknownDrink, t.reject[reason])}
+            </p>
+          ))}
           {order.skipped.map((request) => (
             <p key={request} className="badge badge--info" role="status">
               {t.skipped[request]}

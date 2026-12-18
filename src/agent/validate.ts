@@ -1,12 +1,24 @@
 // 모델이 보낸 음료 목록을 검사한다. 모델의 말은 믿지 않고 여기를 통과한 것만 쓴다.
 import { menus, type MenuId } from '../data/menus'
 import type { ExtraShots, Menu, Size, Sweetness, Temperature } from '../data/types'
-import { memos, type DraftDrink, type DrinkOrder, type Memo, type RejectReason } from '../logic/order'
+import {
+  memos,
+  rejectReasons,
+  skippableRequests,
+  type DraftDrink,
+  type DrinkOrder,
+  type Memo,
+  type RejectedDrink,
+  type RejectReason,
+  type SkippedRequest,
+} from '../logic/order'
 import { defaultOptions, sweetnessLevels } from '../logic/recipe'
 
 export const MAX_DRINKS = 10
 
-export type Validated = { drinks: DraftDrink[] } | { reject: RejectReason }
+export type Validated =
+  | { drinks: DraftDrink[]; rejected: RejectedDrink[]; skipped: SkippedRequest[] }
+  | { reject: RejectReason }
 
 const squash = (text: string) => text.replace(/\s+/g, '').toLowerCase()
 
@@ -67,18 +79,39 @@ function validateDrink(raw: unknown, input: string): DraftDrink | RejectReason {
   }
 }
 
-// 한 잔이라도 지원하지 않으면 주문 전체를 거부한다
+// "라떼 ~ 오트로/오트밀크로"는 우유 변경이 아니라 오트 라떼 주문이다
+const askedForOat = /(오트|오트밀크|오트우유)로/
+
+// 음료마다 따로 검사한다. 안 되는 잔은 사유와 함께 빼고 나머지는 진행한다.
 export function validateDrinks(raw: unknown, input: string): Validated {
   if (!Array.isArray(raw) || raw.length === 0) return { reject: 'not_order' }
   if (raw.length > MAX_DRINKS) return { reject: 'too_many' }
 
   const drinks: DraftDrink[] = []
+  const rejected: RejectedDrink[] = []
+  const skipped = new Set<SkippedRequest>()
   for (const item of raw) {
-    const result = validateDrink(item, input)
-    if (typeof result === 'string') return { reject: result }
-    drinks.push(result)
+    let d = (typeof item === 'object' && item !== null ? item : {}) as Record<string, unknown>
+    let requests: unknown[] = Array.isArray(d.unsupported) ? d.unsupported : []
+    if (d.menuId === 'latte' && requests.includes('milk_change') && askedForOat.test(squash(input))) {
+      d = { ...d, menuId: 'oat_latte' }
+      requests = requests.filter((r) => r !== 'milk_change')
+    }
+
+    for (const r of skippableRequests) if (requests.includes(r)) skipped.add(r)
+    const blocking = requests.find((r) => !skippableRequests.some((s) => s === r))
+    const result =
+      blocking !== undefined ? (rejectReasons.find((r) => r === blocking) ?? 'other') : validateDrink(d, input)
+
+    if (typeof result === 'string') {
+      const menu = menus.find((m) => m.id === d.menuId)
+      rejected.push({ ...(menu && result !== 'menu' && { menuId: menu.id }), reason: result })
+    } else {
+      drinks.push(result)
+    }
   }
-  return { drinks }
+  if (drinks.length === 0) return { reject: rejected[0].reason }
+  return { drinks, rejected, skipped: [...skipped] }
 }
 
 export function isComplete(drink: DraftDrink): drink is DrinkOrder {

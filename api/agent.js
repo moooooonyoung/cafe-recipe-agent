@@ -476,8 +476,9 @@ var menuAliases = {
   americano: ["아아", "뜨아"],
   latte: ["라떼"],
   vanilla_latte: ["아바라"],
-  oat_latte: ["오트로"],
-  choco_latte: ["초코"]
+  oat_latte: ["오트로", "오트밀크", "오트우유"],
+  choco_latte: ["초코"],
+  chamomile_tea: ["캐모마일"]
 };
 
 // src/agent/prompt.ts
@@ -493,7 +494,8 @@ ${menuList}
 
 # 말 풀이
 - "아아"=아이스 아메리카노, "뜨아"=뜨거운 아메리카노, "아바라"=아이스 바닐라 라떼, 그냥 "라떼"=latte.
-- 라떼를 "오트로" 해 달라면 oat_latte다. 다른 메뉴의 우유를 바꿔 달라면 지원하지 않는다(milk_change).
+- 라떼를 "오트로", "오트밀크로" 해 달라면 menuId는 oat_latte다. 이것은 지원하는 주문이니 unsupported에 적지 않는다.
+- 라떼가 아닌 메뉴의 우유를 바꿔 달라면 지원하지 않는다(milk_change).
 
 # 항목 채우기
 - 음료 1잔마다 항목 1개. "두 잔"이면 항목 2개.
@@ -501,7 +503,7 @@ ${menuList}
 - 다른 잔에 말한 사이즈를 가져오지 않는다. 단 "두 잔, 하나는 ~"처럼 같은 음료를 나눠 말하면 둘 다에 적용한다.
 - 샷 추가는 extraShots. 당도는 말했을 때만 sweetness와 sweetnessEvidence를 넣는다(덜 달게=less, 보통=normal, 달게=more, 시럽 빼기=none).
 - 요청 메모(memos)는 네 가지뿐이다: less_ice(얼음 적게), more_ice(얼음 많이), light(연하게), strong(진하게).
-- 그 밖의 요청(디카페인, 휘핑, 없는 메뉴 등)은 unsupported에 종류를 적는다. 휘핑은 whip으로 적고 음료는 drinks에 그대로 담는다.
+- 그 밖의 요청(디카페인, 휘핑, 없는 메뉴 등)은 그 잔의 unsupported에 종류를 적는다. 안 되는 잔도 drinks에 담고, 다른 잔은 평소대로 담는다.
 
 # 순서 (한 번에 부를 수 있는 함수는 한꺼번에 부른다)
 1. 음료 종류마다 search_menu.
@@ -668,16 +670,32 @@ function validateDrink(raw, input) {
     memos: list
   };
 }
+var askedForOat = /(오트|오트밀크|오트우유)로/;
 function validateDrinks(raw, input) {
   if (!Array.isArray(raw) || raw.length === 0) return { reject: "not_order" };
   if (raw.length > MAX_DRINKS) return { reject: "too_many" };
   const drinks = [];
+  const rejected = [];
+  const skipped = /* @__PURE__ */ new Set();
   for (const item of raw) {
-    const result = validateDrink(item, input);
-    if (typeof result === "string") return { reject: result };
-    drinks.push(result);
+    let d = typeof item === "object" && item !== null ? item : {};
+    let requests = Array.isArray(d.unsupported) ? d.unsupported : [];
+    if (d.menuId === "latte" && requests.includes("milk_change") && askedForOat.test(squash(input))) {
+      d = { ...d, menuId: "oat_latte" };
+      requests = requests.filter((r) => r !== "milk_change");
+    }
+    for (const r of skippableRequests) if (requests.includes(r)) skipped.add(r);
+    const blocking = requests.find((r) => !skippableRequests.some((s) => s === r));
+    const result = blocking !== void 0 ? rejectReasons.find((r) => r === blocking) ?? "other" : validateDrink(d, input);
+    if (typeof result === "string") {
+      const menu = menus.find((m) => m.id === d.menuId);
+      rejected.push({ ...menu && result !== "menu" && { menuId: menu.id }, reason: result });
+    } else {
+      drinks.push(result);
+    }
   }
-  return { drinks };
+  if (drinks.length === 0) return { reject: rejected[0].reason };
+  return { drinks, rejected, skipped: [...skipped] };
 }
 function isComplete(drink) {
   return drink.temp !== void 0 && drink.size !== void 0;
@@ -697,12 +715,18 @@ var drinkSchema = object(
     extraShots: { type: "integer", minimum: 0, maximum: 2 },
     sweetness: oneOf2(sweetnessLevels),
     sweetnessEvidence: { type: "string", description: "당도를 말한, 주문 문장에 있는 그대로의 표현" },
-    memos: { type: "array", items: oneOf2(memos) }
+    memos: { type: "array", items: oneOf2(memos) },
+    unsupported: {
+      type: "array",
+      items: oneOf2([...rejectReasons, ...skippableRequests]),
+      description: "이 잔에 지원하지 않는 요청이 있으면 적는다"
+    }
   },
-  ["menuId"]
+  // 없는 메뉴라면 menuId를 비우고 unsupported에 menu를 적는다
+  []
 );
 var drinksSchema = { type: "array", items: drinkSchema, maxItems: MAX_DRINKS, description: "음료 1잔마다 항목 1개" };
-var unsupportedSchema = { type: "array", items: oneOf2([...rejectReasons, ...skippableRequests]) };
+var unsupportedSchema = { type: "array", items: oneOf2(["not_order"]) };
 var declarations = [
   {
     name: "search_menu",
@@ -760,8 +784,9 @@ function searchMenu(query) {
     return Math.max(0, ...terms.filter((term) => q.includes(term)).map((term) => term.length));
   });
   const best = Math.max(...matched);
-  if (best > 0) return menuIds.filter((_, i) => matched[i] === best);
-  return menuIds.filter((id) => squash2(menuText[id].name).includes(q));
+  const hits = best > 0 ? menuIds.filter((_, i) => matched[i] === best) : menuIds.filter((id) => squash2(menuText[id].name).includes(q));
+  if (hits.length === 1 && hits[0] === "latte" && !q.includes(squash2(menuText.latte.name))) hits.push("oat_latte");
+  return hits;
 }
 function describeMenu(id) {
   const menu = menus.find((m) => m.id === id);
@@ -874,7 +899,12 @@ function finish(call, input, trace) {
   if (blocking !== void 0) return reject(rejectReasons.find((r) => r === blocking) ?? "other");
   const result = validateDrinks(call.args.drinks, input.text);
   if ("reject" in result) return reject(result.reject);
-  const notice = skipped.length > 0 ? { skipped } : {};
+  const allSkipped = [.../* @__PURE__ */ new Set([...skipped, ...result.skipped])];
+  const notice = {
+    ...allSkipped.length > 0 && { skipped: allSkipped },
+    ...result.rejected.length > 0 && { rejected: result.rejected }
+  };
+  if (result.rejected.length > 0) trace.push({ tool: "check", result: "reject" });
   const drinks = markOfferHot(result.drinks, input.stock);
   const offering = drinks.some((d) => d.offerHot);
   if (drinks.every(isComplete) && !offering) return { kind: "order", drinks: drinks.filter(isComplete), ...notice };

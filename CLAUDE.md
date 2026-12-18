@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-`PLAN.md` is the source of truth for the design: read it before building anything, and keep it updated if a decision changes. Deadline is 2026-11-01, solo project; the day-by-day schedule and the feature freeze on 10/31 are in `PLAN.md` §5. Step 1 (project setup) is done; check `git log` for how far the steps have progressed.
+Project 1 (the rule-based guide) is finished and tagged `p1-submit`. Project 2 adds natural-language ordering through a Gemini agent. `PLAN-P2.md` is the source of truth: read it before building anything, and keep it updated if a decision changes. `PLAN.md` is the Project 1 design and still applies wherever `PLAN-P2.md` doesn't override it. Deadline is 2026-12-20, solo project: features are done by the evening of 12/19, and 12/20 is only light tuning, README, and video. Check `git log` for how far the steps have progressed.
 
 ## Working rules
 
-- Implement in the step order given in `PLAN.md` §5.
+- Implement in the step order given in `PLAN-P2.md` §3.
 - When a step is done, run `npm run check` (type-check, tests, build) and show the user the results first, then commit.
 - Keep the code simple enough that the author can explain it themselves.
 - Create and edit files with the file tools (Write/Edit), not shell commands (heredocs, `sed`, scripts that rewrite files).
@@ -25,13 +25,23 @@ Node is installed through nvm, so a non-interactive shell needs `. ~/.nvm/nvm.sh
 
 ## What this is
 
-A Korean-language drink recipe guide for cafe part-timers, used on a landscape tablet (touch-only) in a busy store. Readability and tap speed matter more than features. It must also work with a mouse on a laptop, because demos may happen there. It is rule-based: no LLM in the MVP.
+A Korean-language drink recipe guide for cafe part-timers, used on a landscape tablet (touch-only) in a busy store. Readability and tap speed matter more than features. It must also work with a mouse on a laptop, because demos may happen there.
+
+Project 2: staff type an order in natural language and a Gemini agent picks tools. The LLM only chooses menus and options; every amount, status, and substitute comes from `src/logic` and the data files. Voice input and editing screens are out of scope.
+
+## Agent constraints (from PLAN-P2.md)
+
+- Use `@google/genai`. The model name comes from `GEMINI_MODEL`, read in one place.
+- `GEMINI_API_KEY` lives only in `.env.local` and Vercel environment variables. It never reaches browser code, and never gets a `VITE_` prefix. The browser calls the Vercel function `/api/agent`.
+- Validate LLM output against a schema and reject unknown menus or options. If temperature or size is missing, ask back instead of guessing.
+- Text written by the LLM is never shown on screen; screen text comes from i18n and data, including the agent activity panel.
+- `npm run check` never calls the API (the agent loop takes the model call as an argument). Scoring runs separately and must stay under 15 requests per minute.
 
 ## Architecture constraints (from PLAN.md)
 
 - **Pure rules layer, separate from UI.** Option-to-quantity calculation, menu/option status (정상 / 대체 필요 / 제조 불가), and substitution suggestion are pure functions with Vitest tests. Screens only render their results.
-- **Option interpretation is a seam.** Buttons produce an "option object" (온도, 사이즈, 샷 추가, 당도). A later LLM free-text input (stretch) must produce the same object without touching the rules layer.
-- **Stock is binary** (있음/품절), with no quantities. It is kept in `localStorage`, with a reset-to-default button.
+- **Option interpretation is a seam.** Buttons produce an "option object" (온도, 사이즈, 샷 추가, 당도). The agent's free-text input must produce the same object without touching the option rules.
+- **Stock is a number of servings left per ingredient** (0 = 품절; water is always available). Completing one drink subtracts 1 from each ingredient it used. It is kept in `localStorage`, with a reset-to-default button. (Until step 3 of `PLAN-P2.md` §3 is done, the code still has binary 있음/품절 stock.)
 - **Recipe data is hand-authored, not computed.** Steps exist once per menu × temperature. Ingredient amounts hold regular and large values explicitly, with no scaling math. A menu may override steps for large only where they really differ. Step sentences reference ingredients (`{에스프레소}`) rather than hardcoding numbers.
 - **Substitutions are defined per ingredient** as an ordered candidate list with a short note each. Menus may mark specific ingredients as non-substitutable. Cancelling a suggestion advances to the next candidate. No candidates left, all candidates sold out, or a non-substitutable ingredient sold out means 제조 불가.
 - **Menu card status** is computed from default options. If the default fails but another option works, show 대체 필요 rather than 제조 불가. The yellow badge always carries a short reason (e.g. `얼음 품절 · HOT만 가능`). The option screen recomputes on every choice and disables impossible choices with the reason.
@@ -53,4 +63,4 @@ A Korean-language drink recipe guide for cafe part-timers, used on a landscape t
 
 ## Data caveats
 
-Data values carry a source comment. `근무 경험 기준` means it comes from the author's own cafe work (a value they were unsure of is marked `추정`). `샘플 값` means a placeholder Claude made up, including the `PLAN.md` §6 items marked `[샘플 값]` (menu lineup, syrup pumps per sweetness level, default options). Sample values stay placeholders until the owner reviews them against the real store, so don't treat them as final. `검토에서 정함` means the owner reviewed it and decided it themselves (e.g. the substitution rules). Don't change a `근무 경험 기준` or `검토에서 정함` value without asking.
+Data values carry a source comment. `근무 경험 기준` means it comes from the author's own cafe work (a value they were unsure of is marked `추정`). `샘플 값` means a placeholder Claude made up, including the `PLAN.md` §6 items marked `[샘플 값]` (menu lineup, syrup pumps per sweetness level, default options) and the default servings and low-stock threshold in `PLAN-P2.md` §1. Sample values stay placeholders until the owner reviews them against the real store, so don't treat them as final. `검토에서 정함` means the owner reviewed it and decided it themselves (e.g. the substitution rules). Don't change a `근무 경험 기준` or `검토에서 정함` value without asking.

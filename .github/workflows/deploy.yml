@@ -1,6 +1,8 @@
-name: Deploy to GitHub Pages
+name: Check
 
-# main에 push하면 npm run check(타입 검사, 테스트, 빌드)를 돌리고, 통과해야만 배포한다
+# push할 때 npm run check(타입 검사, 테스트, 빌드)만 돌린다. Project 2는 Vercel이 배포한다.
+# GitHub Pages는 Project 1 상태로 동결한다. 다시 배포해야 하면 Actions에서 p1-submit 태그를 골라
+# 수동 실행한다(태그에 있는 예전 워크플로가 실행된다). 그래서 파일 이름(deploy.yml)을 바꾸지 않는다.
 on:
   push:
     branches: [main]
@@ -8,16 +10,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# 배포가 겹치면 앞의 것을 취소하고 마지막 push만 배포한다
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,16 +22,3 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

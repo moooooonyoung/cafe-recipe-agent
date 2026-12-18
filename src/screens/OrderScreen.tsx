@@ -7,7 +7,7 @@ import { ingredientNames, menuText, strings } from '../i18n'
 import { planDrinks } from '../logic/inventory'
 import { markOfferHot } from '../logic/offerHot'
 import type { DraftDrink, TraceStep } from '../logic/order'
-import type { Answer, OrderNotice, OrderState } from '../logic/orderFlow'
+import { callMessage, type Answer, type OrderNotice, type OrderState } from '../logic/orderFlow'
 import { blockedReason, statusOf, substituteReasons } from '../logic/status'
 import { stockNotes } from '../logic/stockNotes'
 import { drinkDetails } from '../logic/summary'
@@ -77,6 +77,14 @@ export default function OrderScreen(props: Props) {
                 {t.useMenu}
               </button>
             </div>
+          )}
+          {callMessage(order) && (
+            <p className="order__call" role="status">
+              {callMessage(order)}
+            </p>
+          )}
+          {order.number > 0 && (order.drafts.length > 0 || order.items.length > 0 || order.desserts.length > 0) && (
+            <p className="order__said">{t.number(order.number)}</p>
           )}
           {order.input && <p className="order__said">{t.input(order.input)}</p>}
           {order.notice && <Notice notice={order.notice} />}

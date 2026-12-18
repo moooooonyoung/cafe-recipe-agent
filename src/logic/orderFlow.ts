@@ -2,6 +2,7 @@
 import { getMenu } from '../data/menus'
 import type { Stock } from '../data/stock'
 import type { Size, Temperature } from '../data/types'
+import { strings } from '../i18n'
 import { completeDrink, lowStock } from './inventory'
 import { markOfferHot } from './offerHot'
 import type { DessertId } from '../data/desserts'
@@ -37,6 +38,15 @@ export type OrderState = {
   notice?: OrderNotice
   input?: string // 마지막으로 해석한 문장(손님이 뭐라고 했는지 다시 볼 수 있게)
   takeout: boolean // 주문 전체의 매장/포장
+  number: number // 주문번호(1~99). 0이면 아직 주문이 없었다
+}
+
+// 모두 완성했으면 손님을 부르는 말
+export function callMessage(state: OrderState): string | undefined {
+  const empty = state.items.length + state.desserts.length === 0
+  if (empty || hasOpenOrder(state)) return undefined
+  const number = String(state.number).padStart(2, '0')
+  return state.items.length > 0 ? strings.order.callDrink(number) : strings.order.callOther(number)
 }
 
 export const emptyOrder: OrderState = {
@@ -47,6 +57,7 @@ export const emptyOrder: OrderState = {
   rejected: [],
   trace: [],
   takeout: false,
+  number: 0,
 }
 
 // 아직 만들거나 꺼내지 않은 것의 수(되묻는 중인 잔은 빼고)
@@ -130,6 +141,7 @@ export function receive(state: OrderState, result: AgentResult, stock: Stock): {
             skipped,
             rejected: result.rejected ?? [],
             takeout: result.takeout ?? false,
+            number: (state.number % 99) + 1,
             trace,
           },
           stock,

@@ -11,7 +11,14 @@ export type Case = {
   type: string // normal | soldout | missing
   text: string
   stock?: Record<string, number>
-  expect: { kind: string; drinks?: unknown[]; reason?: string; skipped?: string[] }
+  expect: {
+    kind: string
+    drinks?: unknown[]
+    reason?: string
+    skipped?: string[]
+    rejected?: { menuId?: string; reason: string }[] // 그 잔만 빼는 거부
+    notice?: { menuId: string; soldOut: string } // 되묻는 시점에 화면(작업 기록)에 보여야 하는 품절
+  }
 }
 
 // 한 건의 실행 기록. error는 모델이 함수 호출로 끝내지 못한 경우다(API 오류는 기록하지 않는다).
@@ -30,9 +37,20 @@ export function matches(c: Case, result: AgentResult | undefined): boolean {
   if (!result || result.kind !== c.expect.kind) return false
   if (result.kind === 'reject') return result.reason === c.expect.reason
   if (result.kind !== 'order' && result.kind !== 'ask') return true
-  if (result.rejected?.length) return false
+  const rejectedKey = (r: { menuId?: string; reason: string }) => `${r.menuId ?? ''} ${r.reason}`
+  if (!same((result.rejected ?? []).map(rejectedKey), (c.expect.rejected ?? []).map(rejectedKey))) return false
+  const { notice } = c.expect
+  const noticed =
+    !notice ||
+    result.trace.some(
+      (s) => s.tool === 'check_stock' && s.menuId === notice.menuId && s.soldOut.some((id) => id === notice.soldOut),
+    )
   const expected = (c.expect.drinks ?? []) as DraftDrink[]
-  return same(result.drinks.map(drinkKey), expected.map(drinkKey)) && same(result.skipped ?? [], c.expect.skipped ?? [])
+  return (
+    noticed &&
+    same(result.drinks.map(drinkKey), expected.map(drinkKey)) &&
+    same(result.skipped ?? [], c.expect.skipped ?? [])
+  )
 }
 
 // 품절 상황의 위반: 말하지 않은 음료·온도로 바꿨거나, 가이드에 품절 재료나 규칙 밖 대체재가 있다.

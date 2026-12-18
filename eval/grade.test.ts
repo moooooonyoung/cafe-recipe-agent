@@ -34,6 +34,29 @@ describe('채점', () => {
     expect(violations(c, order(drink))).toEqual(['다른 음료: americano hot'])
   })
 
+  it('거부한 잔은 정답의 거부 목록과 같아야 한다', () => {
+    const c: Case = { id: 'x', type: 'normal', text: '', expect: { kind: 'order', drinks: [], rejected: [{ reason: 'menu' }] } }
+    const result = (rejected: { reason: 'menu' | 'decaf' }[]): AgentResult => ({ ...order(), rejected }) as AgentResult
+
+    expect(matches(c, result([{ reason: 'menu' }]))).toBe(true)
+    expect(matches(c, result([{ reason: 'decaf' }]))).toBe(false)
+    expect(matches(c, order())).toBe(false)
+  })
+
+  it('되묻는 시점의 품절 안내는 작업 기록에 있어야 한다', () => {
+    const notice = { menuId: 'oat_latte', soldOut: 'oat_milk' }
+    const c: Case = { id: 'x', type: 'soldout', text: '', expect: { kind: 'ask', drinks: [], notice } }
+    const ask: AgentResult = { kind: 'ask', drinks: [], trace: [] }
+
+    expect(matches(c, ask)).toBe(false)
+    expect(
+      matches(c, {
+        ...ask,
+        trace: [{ tool: 'check_stock', menuId: 'oat_latte', status: 'substitute', soldOut: ['oat_milk'] }],
+      }),
+    ).toBe(true)
+  })
+
   it('결과가 없으면 틀린 것으로 센다', () => {
     expect(matches(find('N01'), undefined)).toBe(false)
   })

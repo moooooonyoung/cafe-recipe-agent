@@ -1,0 +1,31 @@
+[
+  {"id":"H01","type":"missing","text":"아이스 아메리카노 두잔 포장할게요 아 케이크도 하나 포장해주세요","expect":{"kind":"ask","rejected":[{"reason":"menu"}],"drinks":[
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"H02","type":"normal","text":"남은 음료 포장해주실수있나요","expect":{"kind":"reject","reason":"not_order"}},
+  {"id":"H03","type":"missing","text":"저......는 라떼 따뜻한거 한잔이랑 아아 차갑게 한잔이요","expect":{"kind":"ask","drinks":[
+    {"menuId":"latte","temp":"hot","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"H04","type":"missing","text":"아아 따뜻하게 한잔이요","expect":{"kind":"ask","drinks":[
+    {"menuId":"americano","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"H05","type":"missing","text":"초코라떼에 휘핑 넣어주세요","expect":{"kind":"ask","skipped":["whip"],"drinks":[
+    {"menuId":"choco_latte","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"H06","type":"normal","text":"아이스티 한잔이요","expect":{"kind":"reject","reason":"menu"}},
+  {"id":"H07","type":"missing","text":"레몬에이드 한잔이요","expect":{"kind":"ask","drinks":[
+    {"menuId":"lemon_ade","temp":"ice","extraShots":0,"sweetness":"normal","memos":[]}]}},
+  {"id":"H08","type":"missing","text":"바닐라라떼 한잔이요","expect":{"kind":"ask","drinks":[
+    {"menuId":"vanilla_latte","extraShots":0,"sweetness":"normal","memos":[]}]}},
+  {"id":"H09","type":"missing","text":"아아 8잔이랑 에이드 각각 하나씩 주문할게요","expect":{"kind":"ask","drinks":[
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"lemon_ade","temp":"ice","extraShots":0,"sweetness":"normal","memos":[]},
+    {"menuId":"grapefruit_ade","temp":"ice","extraShots":0,"sweetness":"normal","memos":[]}]}},
+  {"id":"H10","type":"soldout","text":"오트라떼 한잔이요","stock":{"oat_milk":0},"expect":{"kind":"ask","notice":{"menuId":"oat_latte","soldOut":"oat_milk"},"drinks":[
+    {"menuId":"oat_latte","extraShots":0,"sweetness":"none","memos":[]}]}}
+]

@@ -936,6 +936,21 @@ async function runAgent(input, generate) {
   throw new Error("agent: no final function call");
 }
 
+// src/agent/retry.ts
+var RETRY_DELAY_MS = 1500;
+var wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+function withRetry(generate, sleep = wait) {
+  return async (contents) => {
+    try {
+      return await generate(contents);
+    } catch (error) {
+      if (error.status !== 503) throw error;
+      await sleep(RETRY_DELAY_MS);
+      return generate(contents);
+    }
+  };
+}
+
 // src/agent/handler.ts
 var MAX_TEXT_LENGTH = 200;
 function createHandler(makeGenerate) {
@@ -958,7 +973,7 @@ function createHandler(makeGenerate) {
       }
       try {
         const input = { text, stock: parseStock(body.stock), hasOrder: body.hasOrder === true };
-        return Response.json(await runAgent(input, makeGenerate()));
+        return Response.json(await runAgent(input, withRetry(makeGenerate())));
       } catch (error) {
         console.error(error instanceof Error ? error.message : error);
         return Response.json({ error: "agent_failed" }, { status: 502 });

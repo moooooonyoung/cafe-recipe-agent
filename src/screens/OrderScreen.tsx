@@ -65,9 +65,12 @@ export default function OrderScreen({ order, stock, loading, failed, onSubmit, o
           </form>
 
           {failed && (
-            <p className="badge badge--danger" role="alert">
-              {t.error}
-            </p>
+            <div className="order__failed" role="alert">
+              <p className="badge badge--danger">{t.error}</p>
+              <button type="button" className="btn" onClick={onBack}>
+                {t.useMenu}
+              </button>
+            </div>
           )}
           {order.notice && <Notice notice={order.notice} />}
           {/* 안 되는 잔만 알리고 나머지는 아래에 진행한다 */}

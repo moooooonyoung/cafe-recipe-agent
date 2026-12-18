@@ -4,6 +4,7 @@
 import { parseStock } from '../logic/stockStorage'
 import { createGemini, geminiEnv } from './gemini'
 import { runAgent, type Generate } from './loop'
+import { withRetry } from './retry'
 
 export const MAX_TEXT_LENGTH = 200
 
@@ -30,7 +31,7 @@ export function createHandler(makeGenerate: () => Generate) {
 
       try {
         const input = { text, stock: parseStock(body.stock), hasOrder: body.hasOrder === true }
-        return Response.json(await runAgent(input, makeGenerate()))
+        return Response.json(await runAgent(input, withRetry(makeGenerate())))
       } catch (error) {
         // 자세한 원인은 서버 로그에만 남긴다
         console.error(error instanceof Error ? error.message : error)

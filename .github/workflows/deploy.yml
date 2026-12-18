@@ -22,3 +22,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # api/agent.js는 check가 다시 만든다. 커밋한 번들이 원본과 다르면 실패한다.
+      - run: git diff --exit-code api/

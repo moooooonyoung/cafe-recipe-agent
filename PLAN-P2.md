@@ -28,7 +28,8 @@ Project 1(규칙 기반 레시피 가이드)에 자연어 주문 입력을 붙�
 ```
 
 - 서버는 상태가 없다. 재고는 요청마다 브라우저가 보내고, 차감은 브라우저가 한다.
-- 폴더: `api/agent.ts`(HTTP만), `src/agent/`(루프, 도구 선언·실행, 검증, 프롬프트. 서버 전용), `src/logic/`(순수 함수).
+- 폴더: `src/agent/`(`handler.ts`는 HTTP만. 그 밖에 루프, 도구 선언·실행, 검증, 프롬프트. 서버 전용), `src/logic/`(순수 함수).
+- `api/agent.js`는 `handler.ts`를 esbuild로 번들한 **생성 파일이고 커밋한다**(Vercel의 Node ESM이 확장자 없는 import를 불러오지 못하고, 빌드 중에 만든 `api/` 파일은 함수로 인식된다는 보장이 없음). `npm run check`가 다시 만들고, CI는 커밋본과 다르면 실패한다.
 - 에이전트 루프는 모델 호출 함수를 인자로 받는다. 테스트는 가짜 모델을 넣어서 `npm run check`가 API를 호출하지 않는다.
 - 로컬 개발은 `vite.config.ts`의 작은 미들웨어가 `/api/agent`를 같은 핸들러로 연결하고 `.env.local`을 읽는다(Vercel CLI 불필요).
 
@@ -78,7 +79,7 @@ Project 1(규칙 기반 레시피 가이드)에 자연어 주문 입력을 붙�
 **12/18**
 
 - **0. 정리.** 현재 커밋에 `p1-submit` 태그. 배포 워크플로는 검사만 하도록 바꿈(Pages는 이미 배포된 Project 1 그대로. 다시 배포해야 하면 `p1-submit` 태그의 워크플로를 수동 실행). `CLAUDE.md` 갱신(기준 문서 PLAN-P2, LLM 사용, 잔 수 재고, 마감). `.gitignore`에 추가해 둔 `.env*` 줄은 `!.env.example`을 무효로 만들고 기존 `.env.*`와 겹치므로 삭제.
-- **1. 배포 뼈대(위험 먼저).** `base`를 `/`로, 빈 `api/agent.ts`가 `src/logic`을 import한 채 Vercel에 배포. 확장자 없는 import가 Vercel의 Node ESM에서 실패하면 함수를 번들(esbuild)해서 해결. 사용자 작업: Vercel 저장소 연결, 환경변수 2개 등록, `GEMINI_MODEL` 확인.
+- **1. 배포 뼈대(위험 먼저).** `base`를 `/`로, `src/logic`을 import하는 `/api/agent` 뼈대를 Vercel에 배포. 확장자 없는 import가 실제로 실패해서 함수를 번들(esbuild)함(§2). 사용자 작업: Vercel 저장소 연결, 환경변수 2개 등록, `GEMINI_MODEL` 확인.
 - **2. SDK 확인.** `@google/genai` 설치. 공식 문서로 함수 호출 방식을 확인하고 도구 1개짜리 호출을 실제 키로 1번 성공시킨다.
 - **3. 재고를 잔 수로.** `Stock = Record<IngredientId, number>`, `isAvailable`은 `> 0`, 새 저장 키, `logic/inventory.ts`(차감, 가상 차감, 기준선). 재고 화면에 −/+, [품절], 초기화. 기존 테스트 수정.
 

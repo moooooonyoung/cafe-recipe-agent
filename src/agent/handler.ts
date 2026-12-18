@@ -1,9 +1,10 @@
 /// <reference types="node" />
-// Vercel 서버리스 함수. 지금은 배포 확인용 뼈대라서 GET에 상태만 돌려준다(에이전트는 5단계).
-// 규칙 로직(src/logic)을 import해 두어, 배포한 서버에서도 불러올 수 있는지 함께 확인한다.
-import { menus } from '../src/data/menus'
-import { defaultStock } from '../src/data/stock'
-import { menuStatus } from '../src/logic/status'
+// /api/agent 핸들러의 원본. `npm run build:api`가 이 파일을 api/agent.js 하나로 번들한다.
+// (Vercel은 확장자 없는 import를 Node ESM으로 불러오지 못해서 번들이 필요하다.)
+// 지금은 배포 확인용 뼈대라서 GET에 상태만 돌려준다(에이전트는 5단계).
+import { menus } from '../data/menus'
+import { defaultStock } from '../data/stock'
+import { menuStatus } from '../logic/status'
 
 export default {
   fetch(request: Request): Response {

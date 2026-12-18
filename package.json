@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "tsc --noEmit && vitest run && vite build"
+    "build:api": "esbuild src/agent/handler.ts --bundle --platform=node --format=esm --target=node24 --packages=external --charset=utf8 --outfile=api/agent.js",
+    "check": "tsc --noEmit && vitest run && vite build && npm run build:api"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -20,6 +21,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",
     "vitest": "^5.0.5"

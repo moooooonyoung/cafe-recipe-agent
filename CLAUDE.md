@@ -19,7 +19,8 @@ Node is installed through nvm, so a non-interactive shell needs `. ~/.nvm/nvm.sh
 
 - `npm run dev`: Vite dev server
 - `npm run build`: type-check (`tsc`) then production build into `dist/`
-- `npm run check`: type-check (`tsc --noEmit`), run all Vitest tests, then production build. Use this one to verify a change instead of running the three separately.
+- `npm run check`: type-check (`tsc --noEmit`), run all Vitest tests, production build, then `build:api`. Use this one to verify a change instead of running them separately.
+- `npm run build:api`: bundle `src/agent/handler.ts` into `api/agent.js`. That file is generated but committed (Vercel needs it); never edit it by hand, and commit it together with any `src` change that alters it.
 - `npm test`: run all Vitest tests once; `npm run test:watch` for watch mode
 - Single test file: `npx vitest run src/i18n/i18n.test.ts`; by test name: `npx vitest run -t "<name>"`
 

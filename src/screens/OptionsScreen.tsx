@@ -5,17 +5,20 @@ import type { Options } from '../data/types'
 import { menuText, strings } from '../i18n'
 import { initialOptions, neededSubstitutes, optionChoices, switchedNotice, type Choice } from '../logic/status'
 import './OptionsScreen.css'
+import PlaceToggle from './PlaceToggle'
 
 type Props = {
   menuId: MenuId
   stock: Stock
+  takeout: boolean
+  onTakeout: (takeout: boolean) => void
   onBack: () => void
   onStart: (options: Options) => void
 }
 
 const t = strings.options
 
-export default function OptionsScreen({ menuId, stock, onBack, onStart }: Props) {
+export default function OptionsScreen({ menuId, stock, takeout, onTakeout, onBack, onStart }: Props) {
   const menu = getMenu(menuId)
   // 기본값이 미리 선택된다. 재고 때문에 막혀 있으면 만들 수 있는 옵션으로 바꿔서 시작한다.
   const [options, setOptions] = useState<Options>(() => initialOptions(menu, stock))
@@ -92,6 +95,7 @@ export default function OptionsScreen({ menuId, stock, onBack, onStart }: Props)
       </div>
 
       <div className="options__footer">
+        <PlaceToggle takeout={takeout} onChange={onTakeout} />
         <button type="button" className="btn btn--primary options__start" onClick={() => onStart(options)}>
           {t.start}
         </button>

@@ -31,7 +31,12 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'menu' })
   const { stock, set, reset, replace } = useStock()
   const { order, setOrder, submit, loading, failed } = useOrder(stock, replace)
-  const toMenu = () => setScreen({ name: 'menu' })
+  // 메뉴 버튼으로 만드는 음료의 매장/포장. 메뉴로 돌아가면 매장으로 되돌린다.
+  const [menuTakeout, setMenuTakeout] = useState(false)
+  const toMenu = () => {
+    setMenuTakeout(false)
+    setScreen({ name: 'menu' })
+  }
   const toOrder = () => setScreen({ name: 'order' })
 
   // 음료 1잔 완성: 실제로 쓴 재료를 1잔분씩 차감한다
@@ -99,6 +104,8 @@ export default function App() {
           dessertId={screen.dessertId}
           count={1}
           stock={stock}
+          takeout={menuTakeout}
+          onTakeout={setMenuTakeout}
           backLabel={strings.guide.toMenu}
           onBack={toMenu}
           onComplete={() => {
@@ -133,6 +140,8 @@ export default function App() {
         <OptionsScreen
           menuId={screen.menuId}
           stock={stock}
+          takeout={menuTakeout}
+          onTakeout={setMenuTakeout}
           onBack={toMenu}
           onStart={(options) => setScreen({ name: 'guide', menuId: screen.menuId, options, decisions: noDecisions })}
         />
@@ -142,6 +151,7 @@ export default function App() {
         <GuideScreen
           menuId={screen.menuId}
           options={screen.options}
+          takeout={menuTakeout}
           stock={stock}
           decisions={screen.decisions}
           onDecisions={(decisions) => setScreen({ ...screen, decisions })}

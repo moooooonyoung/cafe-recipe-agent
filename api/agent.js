@@ -639,11 +639,53 @@ var memos = ["less_ice", "more_ice", "light", "strong"];
 var rejectReasons = ["decaf", "milk_change", "menu", "option", "too_many", "not_order", "other"];
 var skippableRequests = ["whip"];
 
+// src/agent/rules.ts
+var squash = (text) => text.replace(/\s+/g, "").toLowerCase();
+var nicknames = {
+  americano: { ice: "아아", hot: "뜨아" },
+  vanilla_latte: { ice: "아바라" }
+};
+function nicknameTemp(menuId, input) {
+  const text = squash(input);
+  const said2 = Object.entries(nicknames[menuId] ?? {}).filter(([, name]) => text.includes(name));
+  if (said2.length !== 1 || text.includes(squash(menuText[menuId].name))) return void 0;
+  return said2[0][0];
+}
+function plainSyrup(input, evidence) {
+  const amount = /덜|많이|달게|달달|조금|듬뿍|빼|더|두번|펌프/;
+  return typeof evidence === "string" && evidence.includes("시럽") && !amount.test(squash(evidence)) && /시럽(을|좀)?넣/.test(squash(input)) && !amount.test(squash(input));
+}
+var sizes = [
+  ["large", /라지|큰(거|걸|사이즈)/g],
+  ["regular", /레귤러|작은(거|걸|사이즈)/g]
+];
+var splitMemos = [
+  ["light", "연하게"],
+  ["strong", "진하게"],
+  ["less_ice", "얼음적게"],
+  ["more_ice", "얼음많이"]
+];
+function fillSplit(drinks, input) {
+  const text = squash(input);
+  const oneMenu = drinks.length > 1 && drinks.every((d) => d.menuId === drinks[0].menuId);
+  if (!oneMenu || !/(두|세|네|[2-9])잔.*하나(는|만)/.test(text)) return drinks;
+  const said2 = sizes.filter(([, pattern]) => text.match(pattern));
+  let next = said2.length === 1 ? drinks.map((d) => ({ ...d, size: d.size ?? said2[0][0] })) : drinks;
+  const menu = getMenu(drinks[0].menuId);
+  for (const [memo, word] of splitMemos) {
+    const ice = memo === "less_ice" || memo === "more_ice";
+    if (!new RegExp(`하나(는|만)${word}`).test(text) || next.some((d) => d.memos.includes(memo))) continue;
+    if (ice && !menu.temps.includes("ice")) continue;
+    next = next.map((d, i) => i === next.length - 1 ? { ...d, memos: [...d.memos, memo] } : d);
+  }
+  return next;
+}
+
 // src/agent/validate.ts
 var MAX_DRINKS = 10;
-var squash = (text) => text.replace(/\s+/g, "").toLowerCase();
+var squash2 = (text) => text.replace(/\s+/g, "").toLowerCase();
 function said(input, evidence) {
-  return typeof evidence === "string" && squash(evidence) !== "" && squash(input).includes(squash(evidence));
+  return typeof evidence === "string" && squash2(evidence) !== "" && squash2(input).includes(squash2(evidence));
 }
 function oneOf(values, value) {
   return values.includes(value);
@@ -670,8 +712,9 @@ function validateDrink(raw, input) {
   } else if (menu.temps.length === 1) {
     temp = menu.temps[0];
   }
-  const confirmTemp = contradictions.find((c) => c.menuId === menu.id && c.pattern.test(squash(input)))?.said;
+  const confirmTemp = contradictions.find((c) => c.menuId === menu.id && c.pattern.test(squash2(input)))?.said;
   if (confirmTemp) temp = void 0;
+  else temp ??= nicknameTemp(menu.id, input);
   const size = said(input, d.sizeEvidence) && oneOf(["regular", "large"], d.size) ? d.size : void 0;
   const extraShots = d.extraShots ?? 0;
   if (!oneOf([0, 1, 2], extraShots)) return "option";
@@ -681,6 +724,7 @@ function validateDrink(raw, input) {
     if (!oneOf(sweetnessLevels, d.sweetness)) return "option";
     if (!menu.sweetener) return "option";
     sweetness = d.sweetness;
+    if (plainSyrup(input, d.sweetnessEvidence)) sweetness = "normal";
   }
   const rawMemos = d.memos ?? [];
   if (!Array.isArray(rawMemos) || !rawMemos.every((m) => oneOf(memos, m))) return "other";
@@ -704,11 +748,11 @@ var fixedMilkMenus = menus.filter(
 );
 var between = "(아이스|따뜻한|따뜻하게|뜨거운|핫|라지|레귤러|큰거|큰걸로|작은거|하나|한잔|는|은|도)*";
 function fixedMilkAskedOat(input) {
-  let rest = squash(input);
+  let rest = squash2(input);
   const ids = /* @__PURE__ */ new Set();
   for (const menu of fixedMilkMenus) {
     const id = menu.id;
-    const terms = [menuText[id].name, ...menuAliases[id] ?? []].map(squash).join("|");
+    const terms = [menuText[id].name, ...menuAliases[id] ?? []].map(squash2).join("|");
     const pattern = new RegExp(`((${terms})${between}오트|오트(${terms}))`, "g");
     if (!pattern.test(rest)) continue;
     ids.add(id);
@@ -730,7 +774,7 @@ function validateDrinks(raw, input, withDesserts = false) {
     let requests = Array.isArray(d.unsupported) ? d.unsupported : [];
     if (d.menuId === "oat_latte" && oat.ids.size > 0 && !oat.otherOat) d = { ...d, menuId: [...oat.ids][0] };
     if (oat.ids.has(d.menuId) && !requests.includes("milk_change")) requests = [...requests, "milk_change"];
-    if (d.menuId === "latte" && requests.includes("milk_change") && askedForOat.test(squash(input))) {
+    if (d.menuId === "latte" && requests.includes("milk_change") && askedForOat.test(squash2(input))) {
       d = { ...d, menuId: "oat_latte" };
       requests = requests.filter((r) => r !== "milk_change");
     }
@@ -739,14 +783,14 @@ function validateDrinks(raw, input, withDesserts = false) {
     const result = blocking !== void 0 ? rejectReasons.find((r) => r === blocking) ?? "other" : validateDrink(d, input);
     if (typeof result === "string") {
       const menu = menus.find((m) => m.id === d.menuId);
-      const reason = menu && result === "menu" ? askedForOat.test(squash(input)) ? "milk_change" : "other" : result;
+      const reason = menu && result === "menu" ? askedForOat.test(squash2(input)) ? "milk_change" : "other" : result;
       rejected.push({ ...menu && { menuId: menu.id }, reason });
     } else {
       drinks.push(result);
     }
   }
   if (drinks.length === 0 && !withDesserts) return { reject: rejected[0].reason };
-  return { drinks, rejected, skipped: [...skipped] };
+  return { drinks: fillSplit(drinks, input), rejected, skipped: [...skipped] };
 }
 function isComplete(drink) {
   return drink.temp !== void 0 && drink.size !== void 0;
@@ -840,17 +884,17 @@ var declarations = [
     parametersJsonSchema: object({})
   }
 ];
-var squash2 = (text) => text.replace(/\s+/g, "").toLowerCase();
+var squash3 = (text) => text.replace(/\s+/g, "").toLowerCase();
 function searchMenu(query) {
-  const q = squash2(query);
+  const q = squash3(query);
   if (q === "") return [];
   const matched = menuIds.map((id) => {
-    const terms = [menuText[id].name, ...menuAliases[id] ?? []].map(squash2);
+    const terms = [menuText[id].name, ...menuAliases[id] ?? []].map(squash3);
     return Math.max(0, ...terms.filter((term) => q.includes(term)).map((term) => term.length));
   });
   const best = Math.max(...matched);
-  const hits = best > 0 ? menuIds.filter((_, i) => matched[i] === best) : menuIds.filter((id) => squash2(menuText[id].name).includes(q));
-  if (hits.length === 1 && hits[0] === "latte" && !q.includes(squash2(menuText.latte.name))) hits.push("oat_latte");
+  const hits = best > 0 ? menuIds.filter((_, i) => matched[i] === best) : menuIds.filter((id) => squash3(menuText[id].name).includes(q));
+  if (hits.length === 1 && hits[0] === "latte" && !q.includes(squash3(menuText.latte.name))) hits.push("oat_latte");
   return hits;
 }
 function describeMenu(id) {
@@ -997,7 +1041,9 @@ function finish(call, input, trace) {
     return { kind: "reject", reason: "no_order" };
   }
   if (call.name !== "submit_order" && call.name !== "ask_staff") return void 0;
-  const reject = (reason) => {
+  const reject = (given) => {
+    const unsold = /(한|두|세|네|[0-9])\s*잔/.test(input.text) && searchMenu(input.text).length === 0;
+    const reason = given === "not_order" && unsold ? "menu" : given;
     trace.push({ tool: "check", result: "reject" });
     return { kind: "reject", reason };
   };

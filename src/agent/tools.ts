@@ -112,7 +112,7 @@ const squash = (text: string) => text.replace(/\s+/g, '').toLowerCase()
 
 // 말한 것 안에 메뉴 이름이나 줄임말이 있으면 가장 길게 맞은 것을 고른다("바닐라 라떼"는 "라떼"보다 길게 맞는다).
 // 없으면 말한 것이 이름의 일부인 메뉴를 찾는다(예: "에이드").
-function searchMenu(query: string): MenuId[] {
+export function searchMenu(query: string): MenuId[] {
   const q = squash(query)
   if (q === '') return []
   const matched = menuIds.map((id) => {

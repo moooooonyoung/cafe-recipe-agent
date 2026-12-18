@@ -14,6 +14,7 @@ import {
   type SkippedRequest,
 } from '../logic/order'
 import { defaultOptions, sweetnessLevels } from '../logic/recipe'
+import { fillSplit, nicknameTemp, plainSyrup } from './rules'
 
 export const MAX_DRINKS = 10
 
@@ -64,6 +65,7 @@ function validateDrink(raw: unknown, input: string): DraftDrink | RejectReason {
   }
   const confirmTemp = contradictions.find((c) => c.menuId === menu.id && c.pattern.test(squash(input)))?.said
   if (confirmTemp) temp = undefined
+  else temp ??= nicknameTemp(menu.id as MenuId, input)
 
   const size: Size | undefined =
     said(input, d.sizeEvidence) && oneOf<Size>(['regular', 'large'], d.size) ? d.size : undefined
@@ -78,6 +80,7 @@ function validateDrink(raw: unknown, input: string): DraftDrink | RejectReason {
     if (!oneOf(sweetnessLevels, d.sweetness)) return 'option'
     if (!menu.sweetener) return 'option'
     sweetness = d.sweetness
+    if (plainSyrup(input, d.sweetnessEvidence)) sweetness = 'normal'
   }
 
   const rawMemos = d.memos ?? []
@@ -162,7 +165,7 @@ export function validateDrinks(raw: unknown, input: string, withDesserts = false
     }
   }
   if (drinks.length === 0 && !withDesserts) return { reject: rejected[0].reason }
-  return { drinks, rejected, skipped: [...skipped] }
+  return { drinks: fillSplit(drinks, input), rejected, skipped: [...skipped] }
 }
 
 export function isComplete(drink: DraftDrink): drink is DrinkOrder {

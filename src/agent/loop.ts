@@ -15,7 +15,7 @@ import {
 import { markOfferHot } from '../logic/offerHot'
 import { validateDesserts } from './desserts'
 import { saidTakeout } from './takeout'
-import { runTool } from './tools'
+import { runTool, searchMenu } from './tools'
 import { isComplete, validateDrinks } from './validate'
 
 export type ModelCall = { id?: string; name: string; args: Record<string, unknown> }
@@ -55,7 +55,10 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
   }
   if (call.name !== 'submit_order' && call.name !== 'ask_staff') return undefined
 
-  const reject = (reason: RejectReason): AgentOutcome => {
+  const reject = (given: RejectReason): AgentOutcome => {
+    // 잔 수까지 말했는데 아는 메뉴가 없으면, 주문이 아닌 게 아니라 안 파는 음료를 찾은 것이다
+    const unsold = /(한|두|세|네|[0-9])\s*잔/.test(input.text) && searchMenu(input.text).length === 0
+    const reason = given === 'not_order' && unsold ? 'menu' : given
     trace.push({ tool: 'check', result: 'reject' })
     return { kind: 'reject', reason }
   }

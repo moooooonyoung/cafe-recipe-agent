@@ -13,6 +13,7 @@ import { stockNotes } from '../logic/stockNotes'
 import { drinkDetails } from '../logic/summary'
 import { traceText } from '../logic/traceText'
 import LowStockLine from './LowStockLine'
+import PlaceToggle from './PlaceToggle'
 import './OrderScreen.css'
 
 type Props = {
@@ -100,22 +101,9 @@ export default function OrderScreen(props: Props) {
             </p>
           ))}
 
-          {/* 주문마다 매장/포장. 색이 아니라 ✓와 눌린 상태로 구분한다 */}
+          {/* 주문마다 매장/포장 */}
           {(order.drafts.length > 0 || order.items.length > 0 || order.desserts.length > 0) && (
-            <div className="order__place" role="group" aria-label={t.placeLabel}>
-              {([false, true] as const).map((takeout) => (
-                <button
-                  key={String(takeout)}
-                  type="button"
-                  className={order.takeout === takeout ? 'btn btn--primary' : 'btn'}
-                  aria-pressed={order.takeout === takeout}
-                  onClick={() => onTakeout(takeout)}
-                >
-                  {order.takeout === takeout && '✓ '}
-                  {takeout ? t.place.takeout : t.place.dineIn}
-                </button>
-              ))}
-            </div>
+            <PlaceToggle takeout={order.takeout} onChange={onTakeout} />
           )}
 
           {order.drafts.length > 0 && <Questions drafts={order.drafts} stock={stock} onAnswer={onAnswer} />}

@@ -147,6 +147,10 @@
   background: var(--color-bg);
 }
 
+.options__footer .order__place {
+  margin-bottom: var(--space-3);
+}
+
 .btn.options__start {
   width: 100%;
   min-height: 80px;

@@ -39,8 +39,9 @@ export const emptyOrder: OrderState = { drafts: [], items: [], skipped: [], reje
 export const hasOpenOrder = (state: OrderState) => state.drafts.length > 0 || state.items.some((item) => !item.done)
 
 // 얼음 메모는 HOT에 붙지 않는다
-function toHot<T extends DraftDrink>(drink: T): T {
-  return { ...drink, temp: 'hot', memos: drink.memos.filter((m) => m !== 'less_ice' && m !== 'more_ice') }
+function toHot<T extends DraftDrink>(input: T): T {
+  const { confirmTemp: _, ...drink } = input
+  return { ...(drink as T), temp: 'hot', memos: drink.memos.filter((m) => m !== 'less_ice' && m !== 'more_ice') }
 }
 
 // 확정한 뒤에 얼음이 떨어진 잔: 직원이 손님에게 확인하고 HOT으로 바꾼다. 대체 결정은 처음부터 다시 한다.
@@ -111,7 +112,10 @@ export function answer(state: OrderState, index: number, reply: Answer, stock: S
     if (i !== index) return [drink]
     if ('remove' in reply) return []
     if ('size' in reply) return [{ ...drink, size: reply.size }]
-    if ('temp' in reply && reply.temp === 'ice') return [{ ...drink, temp: reply.temp }]
+    if ('temp' in reply && reply.temp === 'ice') {
+      const { confirmTemp: _, ...rest } = drink
+      return [{ ...rest, temp: reply.temp }]
+    }
     return [toHot(drink)]
   })
   return settle({ ...state, drafts }, stock)

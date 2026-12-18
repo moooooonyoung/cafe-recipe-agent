@@ -8,6 +8,7 @@ import { markOfferHot } from '../logic/offerHot'
 import type { DraftDrink, TraceStep } from '../logic/order'
 import type { Answer, OrderNotice, OrderState } from '../logic/orderFlow'
 import { blockedReason, statusOf, substituteReasons } from '../logic/status'
+import { stockNotes } from '../logic/stockNotes'
 import { drinkDetails } from '../logic/summary'
 import { traceText } from '../logic/traceText'
 import LowStockLine from './LowStockLine'
@@ -117,10 +118,25 @@ function Questions({ drafts, stock, onAnswer }: { drafts: DraftDrink[]; stock: S
       <ul className="order__list">
         {markOfferHot(drafts, stock).map((drink, index) => {
           const menu = getMenu(drink.menuId)
+          const note = stockNotes(drink, stock)
           return (
             <li key={index} className="drink">
               <DrinkName drink={drink} />
-              {!drink.temp && (
+              {note?.lines.map((line) => (
+                <span key={line} className={note.blocked ? 'badge badge--danger' : 'badge badge--sub'}>
+                  {note.blocked ? `${strings.menu.blocked} · ${line}` : line}
+                </span>
+              ))}
+              {!drink.temp && drink.confirmTemp && (
+                <Question label={t.confirmTemp[drink.confirmTemp]}>
+                  {[drink.confirmTemp, drink.confirmTemp === 'hot' ? ('ice' as const) : ('hot' as const)].map((temp) => (
+                    <button key={temp} type="button" className={`btn temp--${temp}`} onClick={() => onAnswer(index, { temp })}>
+                      {temp === drink.confirmTemp ? t.yesTemp[temp] : t.noTemp[temp]}
+                    </button>
+                  ))}
+                </Question>
+              )}
+              {!drink.temp && !drink.confirmTemp && (
                 <Question label={t.askTemp}>
                   {tempOrder
                     .filter((temp) => menu.temps.includes(temp))

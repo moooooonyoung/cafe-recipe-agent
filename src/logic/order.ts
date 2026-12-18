@@ -18,6 +18,8 @@ export type DraftDrink = {
   memos: Memo[]
   // 얼음이 없어 ICE로는 못 만들지만 HOT은 되는 잔. 직원이 손님에게 묻기 전에는 바꾸지 않는다.
   offerHot?: true
+  // 말한 온도가 서로 다를 때("아아 따뜻하게"): 정하지 않고 이 온도로 드릴지 확인한다
+  confirmTemp?: Temperature
 }
 
 export type DrinkOrder = DraftDrink & { temp: Temperature; size: Size }

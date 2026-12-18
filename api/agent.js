@@ -634,6 +634,15 @@ function said(input, evidence) {
 function oneOf(values, value) {
   return values.includes(value);
 }
+var quantity = "(라지|레귤러|큰거|큰걸로|작은거|작은걸로|하나|한잔|두잔|세잔|[0-9]+잔|는|은|도|로|를)*";
+var contradictions = [
+  { menuId: "americano", nickname: "아아", said: "hot" },
+  { menuId: "vanilla_latte", nickname: "아바라", said: "hot" },
+  { menuId: "americano", nickname: "뜨아", said: "ice" }
+].map(({ menuId, nickname, said: said2 }) => {
+  const [after, before] = said2 === "hot" ? ["(따뜻하게|뜨겁게|따뜻한걸로|따뜻한거로|핫으로)", "(따뜻한|뜨거운)"] : ["(차갑게|시원하게|차가운걸로|차가운거로|아이스로)", "(차가운|시원한|아이스)"];
+  return { menuId, said: said2, pattern: new RegExp(`${nickname}${quantity}${after}|${before}${nickname}`) };
+});
 function validateDrink(raw, input) {
   if (typeof raw !== "object" || raw === null) return "other";
   const d = raw;
@@ -647,6 +656,8 @@ function validateDrink(raw, input) {
   } else if (menu.temps.length === 1) {
     temp = menu.temps[0];
   }
+  const confirmTemp = contradictions.find((c) => c.menuId === menu.id && c.pattern.test(squash(input)))?.said;
+  if (confirmTemp) temp = void 0;
   const size = said(input, d.sizeEvidence) && oneOf(["regular", "large"], d.size) ? d.size : void 0;
   const extraShots = d.extraShots ?? 0;
   if (!oneOf([0, 1, 2], extraShots)) return "option";
@@ -666,6 +677,7 @@ function validateDrink(raw, input) {
   return {
     menuId: menu.id,
     ...temp && { temp },
+    ...confirmTemp && { confirmTemp },
     ...size && { size },
     extraShots,
     sweetness,
@@ -903,6 +915,22 @@ function markOfferHot(input, stock) {
 
 // src/agent/loop.ts
 var MAX_TURNS = 6;
+function checkWhileAsking(drinks, stock, trace) {
+  for (const drink of drinks) {
+    const { menuId, temp, size, sweetness } = drink;
+    const seen = trace.some((s) => s.tool === "check_stock" && s.menuId === menuId && s.soldOut.length > 0);
+    if (seen) continue;
+    const check = runTool("check_stock", { menuId, temp, size, sweetness }, stock);
+    if (!("step" in check) || check.step.tool !== "check_stock") continue;
+    const missing = check.step.soldOut.filter((id) => id !== "ice");
+    if (missing.length === 0) continue;
+    trace.push(check.step);
+    for (const ingredientId of missing) {
+      const found = runTool("find_substitute", { menuId, ingredientId }, stock);
+      if ("step" in found) trace.push(found.step);
+    }
+  }
+}
 function finish(call, input, trace) {
   if (call.name === "complete_order") {
     trace.push({ tool: "complete_order" });
@@ -915,7 +943,10 @@ function finish(call, input, trace) {
     trace.push({ tool: "check", result: "reject" });
     return { kind: "reject", reason };
   };
-  const unsupported = Array.isArray(call.args.unsupported) ? call.args.unsupported : [];
+  const drinkList = Array.isArray(call.args.drinks) ? call.args.drinks : [];
+  const sellable = drinkList.some((d) => menus.some((m) => m.id === d?.menuId));
+  const flagged = Array.isArray(call.args.unsupported) ? call.args.unsupported : [];
+  const unsupported = flagged.filter((r) => !(sellable && (r === "not_order" || r === "menu")));
   const skipped = skippableRequests.filter((r) => unsupported.includes(r));
   const blocking = unsupported.find((r) => !skippableRequests.some((s) => s === r));
   if (blocking !== void 0) return reject(rejectReasons.find((r) => r === blocking) ?? "other");
@@ -934,6 +965,7 @@ function finish(call, input, trace) {
     trace.push(call.name === "ask_staff" ? { tool: "ask_staff" } : { tool: "check", result: "ask" });
   }
   if (offering) trace.push({ tool: "check", result: "offer_hot" });
+  checkWhileAsking(drinks, input.stock, trace);
   return { kind: "ask", drinks, ...notice };
 }
 async function runAgent(input, generate) {

@@ -32,6 +32,21 @@ function oneOf<T>(values: readonly T[], value: unknown): value is T {
   return values.includes(value as T)
 }
 
+// 온도가 정해진 줄임말에 반대 온도를 붙인 말("아아 따뜻하게"). 붙여 말한 것만 본다:
+// "아아 하나 따뜻한 라떼 하나"의 '따뜻한'은 라떼에 대한 말이다.
+const quantity = '(라지|레귤러|큰거|큰걸로|작은거|작은걸로|하나|한잔|두잔|세잔|[0-9]+잔|는|은|도|로|를)*'
+const contradictions: { menuId: MenuId; said: Temperature; pattern: RegExp }[] = [
+  { menuId: 'americano', nickname: '아아', said: 'hot' as const },
+  { menuId: 'vanilla_latte', nickname: '아바라', said: 'hot' as const },
+  { menuId: 'americano', nickname: '뜨아', said: 'ice' as const },
+].map(({ menuId, nickname, said }) => {
+  const [after, before] =
+    said === 'hot'
+      ? ['(따뜻하게|뜨겁게|따뜻한걸로|따뜻한거로|핫으로)', '(따뜻한|뜨거운)']
+      : ['(차갑게|시원하게|차가운걸로|차가운거로|아이스로)', '(차가운|시원한|아이스)']
+  return { menuId: menuId as MenuId, said, pattern: new RegExp(`${nickname}${quantity}${after}|${before}${nickname}`) }
+})
+
 function validateDrink(raw: unknown, input: string): DraftDrink | RejectReason {
   if (typeof raw !== 'object' || raw === null) return 'other'
   const d = raw as Record<string, unknown>
@@ -47,6 +62,8 @@ function validateDrink(raw: unknown, input: string): DraftDrink | RejectReason {
   } else if (menu.temps.length === 1) {
     temp = menu.temps[0]
   }
+  const confirmTemp = contradictions.find((c) => c.menuId === menu.id && c.pattern.test(squash(input)))?.said
+  if (confirmTemp) temp = undefined
 
   const size: Size | undefined =
     said(input, d.sizeEvidence) && oneOf<Size>(['regular', 'large'], d.size) ? d.size : undefined
@@ -73,6 +90,7 @@ function validateDrink(raw: unknown, input: string): DraftDrink | RejectReason {
   return {
     menuId: menu.id as MenuId,
     ...(temp && { temp }),
+    ...(confirmTemp && { confirmTemp }),
     ...(size && { size }),
     extraShots,
     sweetness,

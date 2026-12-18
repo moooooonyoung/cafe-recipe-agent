@@ -1,12 +1,14 @@
 // 에이전트 루프: 모델이 부른 함수를 실행해 돌려주고, 끝내는 함수가 나오면 결과를 만든다.
 // 모델 호출은 인자로 받는다(테스트는 가짜 모델을 넣는다).
 import type { Content } from '@google/genai'
+import { menus } from '../data/menus'
 import type { Stock } from '../data/stock'
 import {
   rejectReasons,
   skippableRequests,
   type AgentOutcome,
   type AgentResult,
+  type DraftDrink,
   type RejectReason,
   type TraceStep,
 } from '../logic/order'
@@ -21,6 +23,25 @@ export type Generate = (contents: Content[]) => Promise<ModelTurn>
 export type AgentInput = { text: string; stock: Stock; hasOrder: boolean }
 
 export const MAX_TURNS = 6
+
+// 되묻는 동안에도 품절을 알 수 있게, 모델이 확인하지 않았으면 코드가 재고와 대체 후보를 확인해 기록한다.
+// 얼음만 없는 것은 HOT 제안(offer_hot)이 따로 알린다.
+function checkWhileAsking(drinks: readonly DraftDrink[], stock: Stock, trace: TraceStep[]) {
+  for (const drink of drinks) {
+    const { menuId, temp, size, sweetness } = drink
+    const seen = trace.some((s) => s.tool === 'check_stock' && s.menuId === menuId && s.soldOut.length > 0)
+    if (seen) continue
+    const check = runTool('check_stock', { menuId, temp, size, sweetness }, stock)
+    if (!('step' in check) || check.step.tool !== 'check_stock') continue
+    const missing = check.step.soldOut.filter((id) => id !== 'ice')
+    if (missing.length === 0) continue
+    trace.push(check.step)
+    for (const ingredientId of missing) {
+      const found = runTool('find_substitute', { menuId, ingredientId }, stock)
+      if ('step' in found) trace.push(found.step)
+    }
+  }
+}
 
 // 끝내는 함수면 결과를, 아니면 undefined
 function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOutcome | undefined {
@@ -39,7 +60,11 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
 
   // 지원하지 않는 요청은 잔마다 받는다(validate.ts). 그런데도 주문 전체에 적었다면 어느 잔인지 알 수 없으니
   // 휘핑처럼 빼도 되는 것만 넘기고, 나머지는 잘못 만들지 않게 전체를 거부한다
-  const unsupported = Array.isArray(call.args.unsupported) ? call.args.unsupported : []
+  // 단, 파는 음료가 하나라도 담겨 있으면 '주문 아님'·'없는 메뉴' 때문에 버리지 않는다(케이크가 섞인 주문 등)
+  const drinkList: unknown[] = Array.isArray(call.args.drinks) ? call.args.drinks : []
+  const sellable = drinkList.some((d) => menus.some((m) => m.id === (d as { menuId?: unknown } | null)?.menuId))
+  const flagged: unknown[] = Array.isArray(call.args.unsupported) ? call.args.unsupported : []
+  const unsupported = flagged.filter((r) => !(sellable && (r === 'not_order' || r === 'menu')))
   const skipped = skippableRequests.filter((r) => unsupported.includes(r))
   const blocking = unsupported.find((r) => !skippableRequests.some((s) => s === r))
   if (blocking !== undefined) return reject(rejectReasons.find((r) => r === blocking) ?? 'other')
@@ -63,6 +88,7 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
     trace.push(call.name === 'ask_staff' ? { tool: 'ask_staff' } : { tool: 'check', result: 'ask' })
   }
   if (offering) trace.push({ tool: 'check', result: 'offer_hot' })
+  checkWhileAsking(drinks, input.stock, trace)
   return { kind: 'ask', drinks, ...notice }
 }
 

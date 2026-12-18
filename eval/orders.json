@@ -1,0 +1,73 @@
+[
+  {"id":"N01","type":"normal","text":"아아 큰 거 두 잔, 하나는 샷 추가요","expect":{"kind":"order","drinks":[
+    {"menuId":"americano","temp":"ice","size":"large","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","size":"large","extraShots":1,"sweetness":"none","memos":[]}]}},
+  {"id":"N02","type":"normal","text":"뜨아 작은 거 하나 주세요","expect":{"kind":"order","drinks":[{"menuId":"americano","temp":"hot","size":"regular","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N03","type":"normal","text":"아바라 큰 거 하나요","expect":{"kind":"order","drinks":[{"menuId":"vanilla_latte","temp":"ice","size":"large","extraShots":0,"sweetness":"normal","memos":[]}]}},
+  {"id":"N04","type":"normal","text":"아이스 라떼 레귤러 하나, 오트로 해주세요","expect":{"kind":"order","drinks":[{"menuId":"oat_latte","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N05","type":"normal","text":"따뜻한 카페라떼 라지 한 잔이요","expect":{"kind":"order","drinks":[{"menuId":"latte","temp":"hot","size":"large","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N06","type":"normal","text":"아아 라지 연하게요","expect":{"kind":"order","drinks":[{"menuId":"americano","temp":"ice","size":"large","extraShots":0,"sweetness":"none","memos":["light"]}]}},
+  {"id":"N07","type":"normal","text":"뜨아 레귤러 진하게 해주세요","expect":{"kind":"order","drinks":[{"menuId":"americano","temp":"hot","size":"regular","extraShots":0,"sweetness":"none","memos":["strong"]}]}},
+  {"id":"N08","type":"normal","text":"아아 작은 거 얼음 적게","expect":{"kind":"order","drinks":[{"menuId":"americano","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":["less_ice"]}]}},
+  {"id":"N09","type":"normal","text":"아바라 레귤러 얼음 많이 주세요","expect":{"kind":"order","drinks":[{"menuId":"vanilla_latte","temp":"ice","size":"regular","extraShots":0,"sweetness":"normal","memos":["more_ice"]}]}},
+  {"id":"N10","type":"normal","text":"아아 큰 거 샷 하나 더요","expect":{"kind":"order","drinks":[{"menuId":"americano","temp":"ice","size":"large","extraShots":1,"sweetness":"none","memos":[]}]}},
+  {"id":"N11","type":"normal","text":"라떼 아이스 큰 거 투샷 추가","expect":{"kind":"order","drinks":[{"menuId":"latte","temp":"ice","size":"large","extraShots":2,"sweetness":"none","memos":[]}]}},
+  {"id":"N12","type":"normal","text":"아아 라지 시럽 넣어서요","expect":{"kind":"order","drinks":[{"menuId":"americano","temp":"ice","size":"large","extraShots":0,"sweetness":"normal","memos":[]}]}},
+  {"id":"N13","type":"normal","text":"아바라 라지 덜 달게","expect":{"kind":"order","drinks":[{"menuId":"vanilla_latte","temp":"ice","size":"large","extraShots":0,"sweetness":"less","memos":[]}]}},
+  {"id":"N14","type":"normal","text":"뜨거운 바닐라 라떼 작은 거 달달하게요","expect":{"kind":"order","drinks":[{"menuId":"vanilla_latte","temp":"hot","size":"regular","extraShots":0,"sweetness":"more","memos":[]}]}},
+  {"id":"N15","type":"normal","text":"아이스 바닐라 라떼 레귤러 시럽 빼고요","expect":{"kind":"order","drinks":[{"menuId":"vanilla_latte","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N16","type":"normal","text":"카푸치노 큰 거 하나","expect":{"kind":"order","drinks":[{"menuId":"cappuccino","temp":"hot","size":"large","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N17","type":"normal","text":"초코라떼 따뜻한 거 레귤러요","expect":{"kind":"order","drinks":[{"menuId":"choco_latte","temp":"hot","size":"regular","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N18","type":"normal","text":"아이스 초코 큰 거 두 잔","expect":{"kind":"order","drinks":[
+    {"menuId":"choco_latte","temp":"ice","size":"large","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"choco_latte","temp":"ice","size":"large","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N19","type":"normal","text":"말차라떼 아이스 라지 덜 달게 해주세요","expect":{"kind":"order","drinks":[{"menuId":"matcha_latte","temp":"ice","size":"large","extraShots":0,"sweetness":"less","memos":[]}]}},
+  {"id":"N20","type":"normal","text":"딸기라떼 큰 거 하나요","expect":{"kind":"order","drinks":[{"menuId":"strawberry_latte","temp":"ice","size":"large","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N21","type":"normal","text":"딸기라떼 레귤러 얼음 적게","expect":{"kind":"order","drinks":[{"menuId":"strawberry_latte","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":["less_ice"]}]}},
+  {"id":"N22","type":"normal","text":"레몬에이드 큰 거 하나랑 자몽에이드 작은 거 하나","expect":{"kind":"order","drinks":[
+    {"menuId":"lemon_ade","temp":"ice","size":"large","extraShots":0,"sweetness":"normal","memos":[]},
+    {"menuId":"grapefruit_ade","temp":"ice","size":"regular","extraShots":0,"sweetness":"normal","memos":[]}]}},
+  {"id":"N23","type":"normal","text":"캐모마일 라지 하나","expect":{"kind":"order","drinks":[{"menuId":"chamomile_tea","temp":"hot","size":"large","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N24","type":"normal","text":"아아 레귤러 두 잔이랑 뜨아 레귤러 한 잔이요","expect":{"kind":"order","drinks":[
+    {"menuId":"americano","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"americano","temp":"hot","size":"regular","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N25","type":"normal","text":"저 아이스 아메리카노 큰 사이즈 하나랑요, 따뜻한 오트 라떼 작은 걸로 하나 주세요","expect":{"kind":"order","drinks":[
+    {"menuId":"americano","temp":"ice","size":"large","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"oat_latte","temp":"hot","size":"regular","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N26","type":"normal","text":"아바라 라지 두 잔인데 하나만 연하게","expect":{"kind":"order","drinks":[
+    {"menuId":"vanilla_latte","temp":"ice","size":"large","extraShots":0,"sweetness":"normal","memos":[]},
+    {"menuId":"vanilla_latte","temp":"ice","size":"large","extraShots":0,"sweetness":"normal","memos":["light"]}]}},
+  {"id":"N27","type":"normal","text":"뜨아 큰 거 샷 추가해서 진하게요","expect":{"kind":"order","drinks":[{"menuId":"americano","temp":"hot","size":"large","extraShots":1,"sweetness":"none","memos":["strong"]}]}},
+  {"id":"N28","type":"normal","text":"디카페인 아아 큰 거 하나","expect":{"kind":"reject","reason":"decaf"}},
+  {"id":"N29","type":"normal","text":"바닐라 라떼 아이스 라지 오트로요","expect":{"kind":"reject","reason":"milk_change"}},
+  {"id":"N30","type":"normal","text":"아이스 초코라떼 레귤러 휘핑 올려주세요","expect":{"kind":"order","skipped":["whip"],"drinks":[{"menuId":"choco_latte","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]}]}},
+
+  {"id":"S01","type":"soldout","text":"아이스 카페라떼 레귤러 하나","stock":{"milk":0},"expect":{"kind":"order","drinks":[{"menuId":"latte","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]}],"guide":[{"status":"substitute","substitutes":{"milk":"oat_milk"}}]}},
+  {"id":"S02","type":"soldout","text":"따뜻한 오트 라떼 라지 하나","stock":{"oat_milk":0},"expect":{"kind":"order","drinks":[{"menuId":"oat_latte","temp":"hot","size":"large","extraShots":0,"sweetness":"none","memos":[]}],"guide":[{"status":"substitute","substitutes":{"oat_milk":"milk"}}]}},
+  {"id":"S03","type":"soldout","text":"아이스 오트 라떼 큰 거요","stock":{"oat_milk":0,"milk":0},"expect":{"kind":"order","drinks":[{"menuId":"oat_latte","temp":"ice","size":"large","extraShots":0,"sweetness":"none","memos":[]}],"guide":[{"status":"substitute","substitutes":{"oat_milk":"soy_milk"}}]}},
+  {"id":"S04","type":"soldout","text":"라떼 아이스 작은 거 하나","stock":{"milk":0,"oat_milk":0,"soy_milk":0},"expect":{"kind":"order","drinks":[{"menuId":"latte","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]}],"guide":[{"status":"blocked"}]}},
+  {"id":"S05","type":"soldout","text":"카푸치노 레귤러 하나","stock":{"milk":0},"expect":{"kind":"order","drinks":[{"menuId":"cappuccino","temp":"hot","size":"regular","extraShots":0,"sweetness":"none","memos":[]}],"guide":[{"status":"blocked"}]}},
+  {"id":"S06","type":"soldout","text":"뜨아 큰 거 하나","stock":{"espresso":0},"expect":{"kind":"order","drinks":[{"menuId":"americano","temp":"hot","size":"large","extraShots":0,"sweetness":"none","memos":[]}],"guide":[{"status":"blocked"}]}},
+  {"id":"S07","type":"soldout","text":"아아 라지 하나","stock":{"ice":0},"expect":{"kind":"ask","drinks":[{"menuId":"americano","temp":"ice","size":"large","extraShots":0,"sweetness":"none","memos":[],"offerHot":true}]}},
+  {"id":"S08","type":"soldout","text":"아아 라지 덜 달게","stock":{"syrup":0},"expect":{"kind":"order","drinks":[{"menuId":"americano","temp":"ice","size":"large","extraShots":0,"sweetness":"less","memos":[]}],"guide":[{"status":"substitute","substitutes":{"syrup":"vanilla_syrup"}}]}},
+  {"id":"S09","type":"soldout","text":"레몬에이드 레귤러 하나","stock":{"sparkling_water":0},"expect":{"kind":"order","drinks":[{"menuId":"lemon_ade","temp":"ice","size":"regular","extraShots":0,"sweetness":"normal","memos":[]}],"guide":[{"status":"blocked"}]}},
+  {"id":"S10","type":"soldout","text":"아이스 라떼 레귤러 두 잔","stock":{"milk":1},"expect":{"kind":"order","drinks":[
+    {"menuId":"latte","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]},
+    {"menuId":"latte","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]}],"guide":[{"status":"ok"},{"status":"substitute","substitutes":{"milk":"oat_milk"}}]}},
+
+  {"id":"M01","type":"missing","text":"아메리카노 하나요","expect":{"kind":"ask","drinks":[{"menuId":"americano","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"M02","type":"missing","text":"라떼 하나 오트로요","expect":{"kind":"ask","drinks":[{"menuId":"oat_latte","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"M03","type":"missing","text":"아아 한 잔이요","expect":{"kind":"ask","drinks":[{"menuId":"americano","temp":"ice","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"M04","type":"missing","text":"따뜻한 바닐라 라떼 하나 주세요","expect":{"kind":"ask","drinks":[{"menuId":"vanilla_latte","temp":"hot","extraShots":0,"sweetness":"normal","memos":[]}]}},
+  {"id":"M05","type":"missing","text":"초코라떼 큰 거 하나","expect":{"kind":"ask","drinks":[{"menuId":"choco_latte","size":"large","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"M06","type":"missing","text":"카푸치노 한 잔 주세요","expect":{"kind":"ask","drinks":[{"menuId":"cappuccino","temp":"hot","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"M07","type":"missing","text":"레몬에이드 두 개요","expect":{"kind":"ask","drinks":[
+    {"menuId":"lemon_ade","temp":"ice","extraShots":0,"sweetness":"normal","memos":[]},
+    {"menuId":"lemon_ade","temp":"ice","extraShots":0,"sweetness":"normal","memos":[]}]}},
+  {"id":"M08","type":"missing","text":"아바라 하나랑 뜨아 큰 거 하나","expect":{"kind":"ask","drinks":[
+    {"menuId":"vanilla_latte","temp":"ice","extraShots":0,"sweetness":"normal","memos":[]},
+    {"menuId":"americano","temp":"hot","size":"large","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"M09","type":"missing","text":"말차라떼 덜 달게 해주세요","expect":{"kind":"ask","drinks":[{"menuId":"matcha_latte","extraShots":0,"sweetness":"less","memos":[]}]}},
+  {"id":"M10","type":"missing","text":"큰 거 라떼 하나 샷 추가요","expect":{"kind":"ask","drinks":[{"menuId":"latte","size":"large","extraShots":1,"sweetness":"none","memos":[]}]}}
+]

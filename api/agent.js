@@ -1,3 +1,46 @@
+// src/data/ingredients.ts
+var ingredients = {
+  espresso: { unit: "shot" },
+  milk: { unit: "ml" },
+  oat_milk: { unit: "ml" },
+  soy_milk: { unit: "ml" },
+  ice: { unit: "g" },
+  water: { unit: "ml", alwaysAvailable: true },
+  sparkling_water: { unit: "ml" },
+  syrup: { unit: "pump" },
+  vanilla_syrup: { unit: "pump" },
+  chocolate_sauce: { unit: "pump" },
+  matcha_powder: { unit: "g" },
+  strawberry_puree: { unit: "g" },
+  lemon_syrup: { unit: "ml" },
+  grapefruit_syrup: { unit: "ml" },
+  chamomile_teabag: { unit: "ea" }
+};
+
+// src/data/stock.ts
+var DEFAULT_SERVINGS = 20;
+var LOW_STOCK_SERVINGS = 5;
+var MAX_SERVINGS = 99;
+var defaultStock = Object.fromEntries(
+  Object.keys(ingredients).map((id) => [id, DEFAULT_SERVINGS])
+);
+
+// src/logic/stockStorage.ts
+function parseStock(saved) {
+  const stock = { ...defaultStock };
+  if (typeof saved !== "object" || saved === null) return stock;
+  for (const id of Object.keys(ingredients)) {
+    const value = saved[id];
+    if (typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= MAX_SERVINGS) {
+      stock[id] = value;
+    }
+  }
+  return stock;
+}
+
+// src/agent/gemini.ts
+import { FunctionCallingConfigMode, GoogleGenAI } from "@google/genai";
+
 // src/data/menus/americano.ts
 var americano = {
   id: "americano",
@@ -220,175 +263,255 @@ var menus = [
   grapefruitAde,
   chamomileTea
 ];
-
-// src/data/ingredients.ts
-var ingredients = {
-  espresso: { unit: "shot" },
-  milk: { unit: "ml" },
-  oat_milk: { unit: "ml" },
-  soy_milk: { unit: "ml" },
-  ice: { unit: "g" },
-  water: { unit: "ml", alwaysAvailable: true },
-  sparkling_water: { unit: "ml" },
-  syrup: { unit: "pump" },
-  vanilla_syrup: { unit: "pump" },
-  chocolate_sauce: { unit: "pump" },
-  matcha_powder: { unit: "g" },
-  strawberry_puree: { unit: "g" },
-  lemon_syrup: { unit: "ml" },
-  grapefruit_syrup: { unit: "ml" },
-  chamomile_teabag: { unit: "ea" }
-};
-
-// src/data/stock.ts
-var DEFAULT_SERVINGS = 20;
-var defaultStock = Object.fromEntries(
-  Object.keys(ingredients).map((id) => [id, DEFAULT_SERVINGS])
-);
-
-// src/i18n/ko/josa.ts
-function euro(word) {
-  const code = word.charCodeAt(word.length - 1) - 44032;
-  if (code < 0 || code > 11171) return `${word}(으)로`;
-  const finalConsonant = code % 28;
-  return finalConsonant === 0 || finalConsonant === 8 ? `${word}로` : `${word}으로`;
+function getMenu(id) {
+  const menu = menus.find((m) => m.id === id);
+  if (!menu) throw new Error(`알 수 없는 메뉴: ${id}`);
+  return menu;
 }
 
-// src/i18n/ko/ui.ts
-var ko = {
-  // 이 언어의 정렬 기준(Intl.Collator에 넘긴다). 영어를 추가하면 'en'.
-  locale: "ko",
-  appTitle: "카페 레시피 가이드",
-  sweetness: {
-    none: "없음",
-    less: "덜 달게",
-    normal: "보통",
-    more: "많이"
-  },
-  // 숫자 대신 FillLevel로 적은 재료 양(예: 물 '컵 선까지')
-  fillLevel: {
-    "to-line": "컵 선까지",
-    "to-full": "컵 가득"
-  },
-  // 숫자 양 뒤에 붙는 단위
-  unit: {
-    ml: "ml",
-    g: "g",
-    shot: "샷",
-    pump: "펌프",
-    ea: "개"
-  },
-  // 아이스·핫은 색과 글자를 함께 쓴다(색만으로 구분하지 않는다)
-  temp: {
-    ice: "ICE ❄️",
-    hot: "HOT 🔥"
-  },
-  size: { regular: "레귤러", large: "라지" },
-  shots: { 0: "추가 없음", 1: "+1샷", 2: "+2샷" },
-  // 옵션 요약(가이드 화면 맨 위)
-  summary: {
-    shots: (n) => `샷 +${n}`,
-    sweetness: (label) => `당도 ${label}`
-  },
-  // 옵션 확인 화면
-  options: {
-    back: "메뉴로 돌아가기",
-    temp: "온도",
-    size: "사이즈",
-    extraShots: "샷 추가",
-    sweetness: "당도",
-    start: "레시피 보기",
-    // 기본 옵션이 재고 때문에 막혀서 옵션을 자동으로 바꿨을 때의 안내. cause는 '얼음 품절' 같은 이유
-    notice: "안내",
-    switchedTemp: {
-      ice: (cause) => `${cause}로 ICE로 바꿨어요`,
-      hot: (cause) => `${cause}로 HOT으로 바꿨어요`
-    },
-    switchedSweetness: (cause, label) => `${cause}로 당도를 바꿨어요 (${label})`
-  },
-  // 제조 가이드 화면
-  guide: {
-    editOptions: "옵션 바꾸기",
-    // 옵션 요약을 누르면 옵션 화면으로 돌아간다
-    ingredients: "재료",
-    stepsLabel: "만드는 순서",
-    // 단계 목록의 이름(화면 낭독기용)
-    soldOut: "✕ 품절",
-    // 대체한 재료에 붙는 배지. from은 원래 재료 이름
-    substituted: (from) => `대체 · ${from} 대신`,
-    // 대체 제안 배너. from은 품절된 재료, to는 대체 후보
-    suggest: (from, to) => `${from} 품절 → ${euro(to)} 대체할까요?`,
-    apply: "대체 적용",
-    cancel: "취소",
-    blocked: "✕ 제조 불가",
-    // 제조 불가 패널의 설명: 후보를 모두 취소했는지, 처음부터 대체할 수 없었는지
-    blockedHint: {
-      cancelled: "대체 후보를 모두 취소했어요",
-      unavailable: "대체할 수 있는 재료가 없어요"
-    },
-    done: "✓ 완료",
-    toMenu: "메뉴로 돌아가기"
-  },
-  // 메뉴 선택 화면
-  menu: {
-    openStock: "재고 관리",
-    category: {
-      coffee: "커피",
-      "non-coffee": "논커피",
-      "tea-ade": "티·에이드"
-    },
-    substitute: "대체 필요",
-    blocked: "✕ 제조 불가",
-    tempOff: "불가"
-    // 안 되는 온도 칩(취소선)을 화면 낭독기에 알린다
-  },
-  // 재고 관리 화면
-  stock: {
-    title: "재고 관리",
-    back: "메뉴로 돌아가기",
-    hint: "숫자는 앞으로 만들 수 있는 잔 수입니다",
-    soldOut: "품절",
-    refill: "채우기",
-    servings: (n) => `${n}잔`,
-    low: (n) => `부족 · ${n}잔`,
-    summary: (soldOut, low) => soldOut === 0 && low === 0 ? "모두 충분" : `품절 ${soldOut}개 · 부족 ${low}개`,
-    decrease: (name) => `${name} 1잔 줄이기`,
-    increase: (name) => `${name} 1잔 늘리기`,
-    reset: "초기화",
-    resetAsk: "기본 재고로 되돌릴까요?",
-    resetCancel: "취소"
-  },
-  // 메뉴 카드 배지와 옵션 선택지에 붙는 짧은 사유
-  reason: {
-    soldOut: (name) => `${name} 품절`,
-    substitute: (from, to) => `${from} → ${to} 대체`,
-    onlyTemp: { hot: "HOT만 가능", ice: "ICE만 가능" },
-    onlySweetness: (label) => `당도 ${label}만 가능`,
-    separator: " · "
+// src/i18n/ko/menus/americano.ts
+var americano2 = {
+  name: "아메리카노",
+  steps: {
+    hot: [
+      "{espresso} 추출해 컵에 받기",
+      "{syrup} 넣고 저어 섞기",
+      "뜨거운 {water} 붓기",
+      "뚜껑을 닫아 전달하기"
+    ],
+    ice: [
+      "컵에 {ice} 담기",
+      "{water} 붓기",
+      "{espresso} 추출해 샷잔에 받기",
+      "{syrup} 넣고 저어 섞기",
+      "샷잔의 에스프레소를 컵에 붓고 뚜껑을 닫아 전달하기"
+    ]
   }
 };
 
-// src/i18n/ko/ingredients.ts
-var ingredientNames = {
-  espresso: "에스프레소",
-  milk: "우유",
-  oat_milk: "오트밀크",
-  soy_milk: "두유",
-  ice: "얼음",
-  water: "물",
-  sparkling_water: "탄산수",
-  syrup: "시럽",
-  vanilla_syrup: "바닐라 시럽",
-  chocolate_sauce: "초코 소스",
-  matcha_powder: "말차 가루",
-  strawberry_puree: "딸기 퓨레",
-  lemon_syrup: "레몬청",
-  grapefruit_syrup: "자몽청",
-  chamomile_teabag: "캐모마일 티백"
+// src/i18n/ko/menus/cappuccino.ts
+var cappuccino2 = {
+  name: "카푸치노",
+  steps: {
+    hot: [
+      "{espresso} 추출해 컵에 받기",
+      "{syrup} 넣고 저어 섞기",
+      "{milk} 스팀해 거품을 두껍게 만들기",
+      "거품과 함께 붓고 뚜껑을 닫아 전달하기"
+    ]
+  }
 };
 
-// src/i18n/index.ts
-var strings = ko;
+// src/i18n/ko/menus/chamomile_tea.ts
+var chamomileTea2 = {
+  name: "캐모마일 티",
+  steps: {
+    hot: [
+      "컵에 {chamomile_teabag} 넣기",
+      "뜨거운 {water} 붓기",
+      "3분 우린 뒤 {chamomile_teabag} 꺼내기",
+      "{syrup} 넣고 저어 섞기",
+      "뚜껑을 닫아 전달하기"
+    ]
+  }
+};
+
+// src/i18n/ko/menus/choco_latte.ts
+var chocoLatte2 = {
+  name: "초코 라떼",
+  steps: {
+    hot: [
+      "컵에 {chocolate_sauce} 담기",
+      "{syrup} 넣기",
+      "{milk} 스팀해 붓기",
+      "소스가 풀리도록 저어 뚜껑을 닫아 전달하기"
+    ],
+    ice: [
+      "컵에 {chocolate_sauce} 담기",
+      "{syrup} 넣기",
+      "{milk} 붓고 소스가 풀리도록 젓기",
+      "{ice} 담기",
+      "뚜껑을 닫아 전달하기"
+    ]
+  }
+};
+
+// src/i18n/ko/menus/grapefruit_ade.ts
+var grapefruitAde2 = {
+  name: "자몽 에이드",
+  steps: {
+    ice: [
+      "컵에 {grapefruit_syrup} 담기",
+      "{ice} 담기",
+      "{sparkling_water} 천천히 붓기",
+      "가볍게 저어 전달하기"
+    ]
+  }
+};
+
+// src/i18n/ko/menus/latte.ts
+var latte2 = {
+  name: "카페라떼",
+  steps: {
+    hot: [
+      "{espresso} 추출해 컵에 받기",
+      "{syrup} 넣고 저어 섞기",
+      "{milk} 스팀해 붓기",
+      "뚜껑을 닫아 전달하기"
+    ],
+    ice: [
+      "컵에 {ice} 담기",
+      "{milk} 붓기",
+      "{espresso} 추출해 샷잔에 받기",
+      "{syrup} 넣고 저어 섞기",
+      "샷잔의 에스프레소를 컵에 붓고 뚜껑을 닫아 전달하기"
+    ]
+  }
+};
+
+// src/i18n/ko/menus/lemon_ade.ts
+var lemonAde2 = {
+  name: "레몬 에이드",
+  steps: {
+    ice: [
+      "컵에 {lemon_syrup} 담기",
+      "{ice} 담기",
+      "{sparkling_water} 천천히 붓기",
+      "가볍게 저어 전달하기"
+    ]
+  }
+};
+
+// src/i18n/ko/menus/matcha_latte.ts
+var matchaLatte2 = {
+  name: "말차 라떼",
+  steps: {
+    hot: [
+      "{matcha_powder}에 뜨거운 {water} 붓고 덩어리 없이 풀기",
+      "{syrup} 넣고 저어 섞기",
+      "{milk} 스팀해 붓기",
+      "뚜껑을 닫아 전달하기"
+    ],
+    ice: [
+      "{matcha_powder}에 {water} 붓고 덩어리 없이 풀기",
+      "{syrup} 넣고 저어 섞기",
+      "{ice} 담기",
+      "{milk} 붓기",
+      "가볍게 저어 뚜껑을 닫아 전달하기"
+    ]
+  }
+};
+
+// src/i18n/ko/menus/oat_latte.ts
+var oatLatte2 = {
+  name: "오트 라떼",
+  steps: {
+    hot: [
+      "{espresso} 추출해 컵에 받기",
+      "{syrup} 넣고 저어 섞기",
+      "{oat_milk} 스팀해 붓기",
+      "뚜껑을 닫아 전달하기"
+    ],
+    ice: [
+      "컵에 {ice} 담기",
+      "{oat_milk} 붓기",
+      "{espresso} 추출해 샷잔에 받기",
+      "{syrup} 넣고 저어 섞기",
+      "샷잔의 에스프레소를 컵에 붓고 뚜껑을 닫아 전달하기"
+    ]
+  }
+};
+
+// src/i18n/ko/menus/strawberry_latte.ts
+var strawberryLatte2 = {
+  name: "딸기 라떼",
+  steps: {
+    ice: [
+      "컵에 {strawberry_puree} 담기",
+      "{syrup} 넣고 저어 섞기",
+      "{ice} 담기",
+      "{milk} 천천히 부어 층 만들기",
+      "저어 섞지 않고 층을 살려 뚜껑을 닫아 전달하기"
+    ]
+  }
+};
+
+// src/i18n/ko/menus/vanilla_latte.ts
+var vanillaLatte2 = {
+  name: "바닐라 라떼",
+  steps: {
+    hot: [
+      "{espresso} 추출해 컵에 받기",
+      "{vanilla_syrup} 넣고 저어 섞기",
+      "{milk} 스팀해 붓기",
+      "뚜껑을 닫아 전달하기"
+    ],
+    ice: [
+      "컵에 {ice} 담기",
+      "{milk} 붓기",
+      "{espresso} 추출해 샷잔에 받기",
+      "{vanilla_syrup} 넣고 저어 섞기",
+      "샷잔의 에스프레소를 컵에 붓고 뚜껑을 닫아 전달하기"
+    ]
+  }
+};
+
+// src/i18n/ko/menus/index.ts
+var menuText = {
+  americano: americano2,
+  latte: latte2,
+  vanilla_latte: vanillaLatte2,
+  cappuccino: cappuccino2,
+  oat_latte: oatLatte2,
+  choco_latte: chocoLatte2,
+  matcha_latte: matchaLatte2,
+  strawberry_latte: strawberryLatte2,
+  lemon_ade: lemonAde2,
+  grapefruit_ade: grapefruitAde2,
+  chamomile_tea: chamomileTea2
+};
+
+// src/agent/prompt.ts
+var menuList = menus.map((m) => {
+  const menu = m;
+  const extra = [menu.category === "coffee" ? "커피" : "", menu.sweetener ? "당도 선택" : ""].filter(Boolean);
+  return `- ${m.id}: ${menuText[m.id].name} (${menu.temps.join("/")}${extra.length ? `, ${extra.join(", ")}` : ""})`;
+}).join("\n");
+var systemPrompt = `너는 카페 직원이 적은 손님 주문을 해석한다. 글로 답하지 말고 함수만 호출한다.
+
+# 메뉴
+${menuList}
+
+# 말 풀이
+- "아아"=아이스 아메리카노, "뜨아"=뜨거운 아메리카노, "아바라"=아이스 바닐라 라떼, 그냥 "라떼"=latte.
+- 라떼를 "오트로" 해 달라면 oat_latte다. 다른 메뉴의 우유를 바꿔 달라면 지원하지 않는다(milk_change).
+
+# 항목 채우기
+- 음료 1잔마다 항목 1개. "두 잔"이면 항목 2개.
+- temp와 size는 손님이 말했을 때만 넣고, 그 근거 표현을 문장에 있는 그대로 적는다. 말하지 않았으면 비운다. 절대 추측하지 않는다.
+- 다른 잔에 말한 사이즈를 가져오지 않는다. 단 "두 잔, 하나는 ~"처럼 같은 음료를 나눠 말하면 둘 다에 적용한다.
+- 샷 추가는 extraShots. 당도는 말했을 때만 sweetness와 sweetnessEvidence를 넣는다(덜 달게=less, 보통=normal, 달게=more, 시럽 빼기=none).
+- 요청 메모(memos)는 네 가지뿐이다: less_ice(얼음 적게), more_ice(얼음 많이), light(연하게), strong(진하게).
+- 그 밖의 요청(디카페인, 휘핑, 없는 메뉴 등)은 unsupported에 종류를 적는다. 휘핑은 whip으로 적고 음료는 drinks에 그대로 담는다.
+
+# 순서 (한 번에 부를 수 있는 함수는 한꺼번에 부른다)
+1. 음료 종류마다 search_menu.
+2. 온도(한 가지만 파는 메뉴는 제외)나 사이즈가 빠진 잔이 있으면 ask_staff를 부르고 끝낸다.
+3. 음료 종류마다 check_stock.
+4. 품절 재료가 있으면 find_substitute.
+5. submit_order.
+재고가 없다는 이유로 손님이 말한 메뉴·온도·옵션을 바꾸지 않는다. 만들 수 없어도 말한 그대로 낸다.
+
+# 주문이 아닌 말
+- 음료가 나갔다는 말이면 complete_order. 부족한 재료를 물으면 flag_low_stock. 그 밖에는 submit_order에 drinks를 비우고 unsupported를 not_order로.`;
+
+// src/data/substitutions.ts
+var substitutions = {
+  oat_milk: [{ id: "milk" }, { id: "soy_milk" }],
+  milk: [{ id: "oat_milk" }, { id: "soy_milk" }],
+  // 검토에서 유지하기로 정함. 반대 방향(바닐라 시럽 → 시럽)은 두지 않는다.
+  syrup: [{ id: "vanilla_syrup" }]
+};
 
 // src/data/options.ts
 var baseDefaults = {
@@ -419,14 +542,6 @@ function orderLines(menu, options) {
   if (menu.sweetener && pumps > 0) lines.push({ id: menu.sweetener, amount: pumps });
   return lines;
 }
-
-// src/data/substitutions.ts
-var substitutions = {
-  oat_milk: [{ id: "milk" }, { id: "soy_milk" }],
-  milk: [{ id: "oat_milk" }, { id: "soy_milk" }],
-  // 검토에서 유지하기로 정함. 반대 방향(바닐라 시럽 → 시럽)은 두지 않는다.
-  syrup: [{ id: "vanilla_syrup" }]
-};
 
 // src/logic/stock.ts
 function isAvailable(id, stock) {
@@ -462,66 +577,349 @@ function statusOf(lines) {
   if (lines.some((l) => l.state === "suggest" || l.state === "substituted")) return "substitute";
   return "ok";
 }
-function blockedReason(lines) {
-  const blocked = lines.find((l) => l.state === "blocked");
-  return blocked ? strings.reason.soldOut(ingredientNames[blocked.id]) : "";
+
+// src/logic/inventory.ts
+function isCounted(id) {
+  const info = ingredients[id];
+  return !info.alwaysAvailable;
 }
-function substituteReasons(lines) {
-  return lines.filter((l) => l.state === "suggest" || l.state === "substituted").map((l) => {
-    const to = l.state === "suggest" ? l.candidate.id : l.use;
-    return strings.reason.substitute(ingredientNames[l.id], ingredientNames[to]);
+function deduct(stock, ids) {
+  const next = { ...stock };
+  for (const id of new Set(ids)) {
+    if (isCounted(id)) next[id] = Math.max(0, next[id] - 1);
+  }
+  return next;
+}
+function planDrinks(stock, drinks) {
+  let left = stock;
+  return drinks.map(({ menu, options }) => {
+    const lines = resolveOrder(menu, options, left);
+    if (statusOf(lines) !== "blocked") {
+      left = deduct(
+        left,
+        lines.map((l) => l.state === "suggest" ? l.candidate.id : l.use)
+      );
+    }
+    return lines;
   });
 }
-function menuStatus(menu, stock) {
+function lowStock(stock) {
+  return Object.keys(ingredients).filter((id) => isCounted(id) && stock[id] <= LOW_STOCK_SERVINGS);
+}
+
+// src/logic/order.ts
+var memos = ["less_ice", "more_ice", "light", "strong"];
+var rejectReasons = ["decaf", "milk_change", "menu", "option", "too_many", "not_order", "other"];
+var skippableRequests = ["whip"];
+
+// src/agent/validate.ts
+var MAX_DRINKS = 10;
+var squash = (text) => text.replace(/\s+/g, "").toLowerCase();
+function said(input, evidence) {
+  return typeof evidence === "string" && squash(evidence) !== "" && squash(input).includes(squash(evidence));
+}
+function oneOf(values, value) {
+  return values.includes(value);
+}
+function validateDrink(raw, input) {
+  if (typeof raw !== "object" || raw === null) return "other";
+  const d = raw;
+  const menu = menus.find((m) => m.id === d.menuId);
+  if (!menu) return "menu";
   const base = defaultOptions(menu);
-  const lines = resolveOrder(menu, base, stock);
-  const status = statusOf(lines);
-  if (status === "ok") return { status };
-  if (status === "substitute") return { status, reasons: substituteReasons(lines) };
-  const blocked = blockedReason(lines);
-  const alt = workableAlternative(menu, base, stock);
-  if (!alt) return { status: "blocked", reasons: [blocked] };
-  const reasons = [blocked + strings.reason.separator + alt.label];
-  if (statusOf(alt.lines) === "substitute") reasons.push(...substituteReasons(alt.lines));
-  return { status: "substitute", reasons };
-}
-function workableAlternative(menu, base, stock) {
-  for (const alt of alternatives(menu, base)) {
-    const lines = resolveOrder(menu, alt.options, stock);
-    if (statusOf(lines) !== "blocked") return { ...alt, lines };
+  let temp;
+  if (said(input, d.tempEvidence) && (d.temp === "hot" || d.temp === "ice")) {
+    if (!menu.temps.includes(d.temp)) return "option";
+    temp = d.temp;
+  } else if (menu.temps.length === 1) {
+    temp = menu.temps[0];
   }
-  return void 0;
-}
-function alternatives(menu, base) {
-  const list = [];
-  for (const temp of menu.temps) {
-    if (temp !== base.temp) list.push({ options: { ...base, temp }, label: strings.reason.onlyTemp[temp] });
+  const size = said(input, d.sizeEvidence) && oneOf(["regular", "large"], d.size) ? d.size : void 0;
+  const extraShots = d.extraShots ?? 0;
+  if (!oneOf([0, 1, 2], extraShots)) return "option";
+  if (extraShots > 0 && menu.category !== "coffee") return "option";
+  let sweetness = base.sweetness;
+  if (said(input, d.sweetnessEvidence) && d.sweetness !== void 0) {
+    if (!oneOf(sweetnessLevels, d.sweetness)) return "option";
+    if (!menu.sweetener) return "option";
+    sweetness = d.sweetness;
   }
-  if (menu.sweetener) {
-    for (const sweetness of sweetnessLevels) {
-      if (sweetness === base.sweetness) continue;
-      const label = strings.reason.onlySweetness(strings.sweetness[sweetness]);
-      list.push({ options: { ...base, sweetness }, label });
+  const rawMemos = d.memos ?? [];
+  if (!Array.isArray(rawMemos) || !rawMemos.every((m) => oneOf(memos, m))) return "other";
+  const list = [...new Set(rawMemos)];
+  const both = (a, b) => list.includes(a) && list.includes(b);
+  if (both("less_ice", "more_ice") || both("light", "strong")) return "option";
+  if (temp === "hot" && (list.includes("less_ice") || list.includes("more_ice"))) return "option";
+  return {
+    menuId: menu.id,
+    ...temp && { temp },
+    ...size && { size },
+    extraShots,
+    sweetness,
+    memos: list
+  };
+}
+function validateDrinks(raw, input) {
+  if (!Array.isArray(raw) || raw.length === 0) return { reject: "not_order" };
+  if (raw.length > MAX_DRINKS) return { reject: "too_many" };
+  const drinks = [];
+  for (const item of raw) {
+    const result = validateDrink(item, input);
+    if (typeof result === "string") return { reject: result };
+    drinks.push(result);
+  }
+  return { drinks };
+}
+function isComplete(drink) {
+  return drink.temp !== void 0 && drink.size !== void 0;
+}
+
+// src/agent/tools.ts
+var menuIds = menus.map((m) => m.id);
+var object = (properties, required = []) => ({ type: "object", properties, required });
+var oneOf2 = (values) => ({ type: "string", enum: values });
+var drinkSchema = object(
+  {
+    menuId: oneOf2(menuIds),
+    temp: oneOf2(["hot", "ice"]),
+    tempEvidence: { type: "string", description: "온도를 알 수 있는, 주문 문장에 있는 그대로의 표현" },
+    size: oneOf2(["regular", "large"]),
+    sizeEvidence: { type: "string", description: "사이즈를 말한, 주문 문장에 있는 그대로의 표현" },
+    extraShots: { type: "integer", minimum: 0, maximum: 2 },
+    sweetness: oneOf2(sweetnessLevels),
+    sweetnessEvidence: { type: "string", description: "당도를 말한, 주문 문장에 있는 그대로의 표현" },
+    memos: { type: "array", items: oneOf2(memos) }
+  },
+  ["menuId"]
+);
+var drinksSchema = { type: "array", items: drinkSchema, maxItems: MAX_DRINKS, description: "음료 1잔마다 항목 1개" };
+var unsupportedSchema = { type: "array", items: oneOf2([...rejectReasons, ...skippableRequests]) };
+var declarations = [
+  {
+    name: "search_menu",
+    description: "손님이 말한 음료 이름으로 메뉴를 찾는다. 음료 종류마다 한 번, 한꺼번에 부른다.",
+    parametersJsonSchema: object({ query: { type: "string" } }, ["query"])
+  },
+  {
+    name: "check_stock",
+    description: "현재 재고로 그 메뉴를 만들 수 있는지 확인한다.",
+    parametersJsonSchema: object(
+      { menuId: oneOf2(menuIds), temp: oneOf2(["hot", "ice"]), size: oneOf2(["regular", "large"]) },
+      ["menuId"]
+    )
+  },
+  {
+    name: "find_substitute",
+    description: "품절된 재료를 대신할 수 있는 재료를 규칙에서 찾는다.",
+    parametersJsonSchema: object(
+      { menuId: oneOf2(menuIds), ingredientId: oneOf2(Object.keys(ingredients)) },
+      ["menuId", "ingredientId"]
+    )
+  },
+  {
+    name: "ask_staff",
+    description: "온도나 사이즈를 말하지 않은 음료가 있으면 직원에게 되묻는다. 주문의 모든 잔을 넘긴다.",
+    parametersJsonSchema: object({ drinks: drinksSchema, unsupported: unsupportedSchema }, ["drinks"])
+  },
+  {
+    name: "submit_order",
+    description: "해석을 마친 주문을 낸다. 지원하지 않는 요청이 있으면 unsupported에 적는다.",
+    parametersJsonSchema: object({ drinks: drinksSchema, unsupported: unsupportedSchema }, ["drinks"])
+  },
+  {
+    name: "complete_order",
+    description: "직원이 방금 주문의 음료가 나갔다고 하면 부른다.",
+    parametersJsonSchema: object({})
+  },
+  {
+    name: "flag_low_stock",
+    description: "직원이 부족한 재료를 물으면 부른다.",
+    parametersJsonSchema: object({})
+  }
+];
+var squash2 = (text) => text.replace(/\s+/g, "").toLowerCase();
+function searchMenu(query) {
+  const q = squash2(query);
+  const hits = menuIds.filter((id) => {
+    const name = squash2(menuText[id].name);
+    return q !== "" && (q.includes(name) || name.includes(q));
+  });
+  return hits;
+}
+function describeMenu(id) {
+  const menu = menus.find((m) => m.id === id);
+  return { menuId: id, name: menuText[id].name, temps: menu.temps };
+}
+function runTool(name, args, stock) {
+  if (name === "search_menu") {
+    const hits = searchMenu(String(args.query ?? ""));
+    return {
+      response: { matches: (hits.length > 0 ? hits : menuIds).map(describeMenu) },
+      step: { tool: "search_menu", menuIds: hits }
+    };
+  }
+  if (name === "flag_low_stock") {
+    const low = lowStock(stock);
+    return { response: { low }, step: { tool: "flag_low_stock", ingredients: low } };
+  }
+  const menu = menus.find((m) => m.id === args.menuId);
+  if (!menu) return { response: { error: "unknown menu" } };
+  const menuId = menu.id;
+  if (name === "check_stock") {
+    const base = defaultOptions(menu);
+    const temp = menu.temps.find((t) => t === args.temp) ?? (menu.temps.includes(base.temp) ? base.temp : menu.temps[0]);
+    const size = args.size === "large" ? "large" : "regular";
+    const lines = resolveOrder(menu, { ...base, temp, size }, stock);
+    const status = statusOf(lines);
+    const soldOut = lines.filter((l) => !isAvailable(l.id, stock)).map((l) => l.id);
+    const counted = lines.filter((l) => l.state === "ok" && !("alwaysAvailable" in ingredients[l.id]));
+    const servings = status === "ok" ? Math.min(...counted.map((l) => stock[l.id])) : void 0;
+    return {
+      response: { status, soldOut, servings },
+      step: { tool: "check_stock", menuId, status, soldOut, ...servings !== void 0 && { servings } }
+    };
+  }
+  if (name === "find_substitute") {
+    const ingredient = String(args.ingredientId);
+    if (!(ingredient in ingredients)) return { response: { error: "unknown ingredient" } };
+    const candidates = menu.nonSubstitutable?.includes(ingredient) ? [] : substitutions[ingredient] ?? [];
+    const substitute = candidates.find((c) => isAvailable(c.id, stock))?.id;
+    return {
+      response: { substitute: substitute ?? null },
+      step: { tool: "find_substitute", ingredient, ...substitute && { substitute } }
+    };
+  }
+  return { response: { error: "unknown function" } };
+}
+
+// src/agent/gemini.ts
+function geminiEnv() {
+  return { apiKey: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL };
+}
+function createGemini() {
+  const { apiKey, model } = geminiEnv();
+  if (!apiKey || !model) throw new Error("GEMINI_API_KEY와 GEMINI_MODEL이 필요하다");
+  const ai = new GoogleGenAI({ apiKey, httpOptions: { timeout: 15e3 } });
+  return async (contents) => {
+    const response = await ai.models.generateContent({
+      model,
+      contents,
+      config: {
+        systemInstruction: systemPrompt,
+        temperature: 0,
+        tools: [{ functionDeclarations: declarations }],
+        // ANY: 글로 답하지 않고 반드시 함수를 호출하게 한다
+        toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.ANY } }
+      }
+    });
+    const content = response.candidates?.[0]?.content ?? { role: "model", parts: [] };
+    const calls = (response.functionCalls ?? []).map((c) => ({ id: c.id, name: c.name ?? "", args: c.args ?? {} }));
+    return { content, calls };
+  };
+}
+
+// src/agent/offerHot.ts
+function markOfferHot(drinks, stock) {
+  const orders = drinks.map((d) => ({
+    menu: getMenu(d.menuId),
+    options: { temp: d.temp ?? "hot", size: d.size ?? "regular", extraShots: d.extraShots, sweetness: d.sweetness }
+  }));
+  const plan = planDrinks(stock, orders);
+  return drinks.map((drink, i) => {
+    const { menu, options } = orders[i];
+    const noIce = drink.temp === "ice" && plan[i].some((l) => l.id === "ice" && l.state === "blocked");
+    if (!noIce || !menu.temps.includes("hot")) return drink;
+    const hot = resolveOrder(menu, { ...options, temp: "hot" }, stock);
+    return statusOf(hot) === "blocked" ? drink : { ...drink, offerHot: true };
+  });
+}
+
+// src/agent/loop.ts
+var MAX_TURNS = 6;
+function finish(call, input, trace) {
+  if (call.name === "complete_order") {
+    trace.push({ tool: "complete_order" });
+    if (input.hasOrder) return { kind: "complete" };
+    trace.push({ tool: "check", result: "reject" });
+    return { kind: "reject", reason: "not_order" };
+  }
+  if (call.name !== "submit_order" && call.name !== "ask_staff") return void 0;
+  if (call.name === "ask_staff") trace.push({ tool: "ask_staff" });
+  const reject = (reason) => {
+    trace.push({ tool: "check", result: "reject" });
+    return { kind: "reject", reason };
+  };
+  const unsupported = Array.isArray(call.args.unsupported) ? call.args.unsupported : [];
+  const skipped = skippableRequests.filter((r) => unsupported.includes(r));
+  const blocking = unsupported.find((r) => !skippableRequests.some((s) => s === r));
+  if (blocking !== void 0) return reject(rejectReasons.find((r) => r === blocking) ?? "other");
+  const result = validateDrinks(call.args.drinks, input.text);
+  if ("reject" in result) return reject(result.reject);
+  const notice = skipped.length > 0 ? { skipped } : {};
+  const drinks = markOfferHot(result.drinks, input.stock);
+  const offering = drinks.some((d) => d.offerHot);
+  if (drinks.every(isComplete) && !offering) return { kind: "order", drinks: drinks.filter(isComplete), ...notice };
+  if (call.name !== "ask_staff" && !drinks.every(isComplete)) trace.push({ tool: "check", result: "ask" });
+  if (offering) trace.push({ tool: "check", result: "offer_hot" });
+  return { kind: "ask", drinks, ...notice };
+}
+async function runAgent(input, generate) {
+  const contents = [{ role: "user", parts: [{ text: input.text }] }];
+  const trace = [];
+  for (let turn = 0; turn < MAX_TURNS; turn++) {
+    const { content, calls } = await generate(contents);
+    if (calls.length === 0) break;
+    const responses = [];
+    const endings = [];
+    for (const call of calls) {
+      if (["submit_order", "ask_staff", "complete_order"].includes(call.name)) {
+        endings.push(call);
+        continue;
+      }
+      const run = runTool(call.name, call.args, input.stock);
+      if ("step" in run) trace.push(run.step);
+      responses.push({ functionResponse: { id: call.id, name: call.name, response: run.response } });
     }
+    if (endings.length > 0) return { ...finish(endings[0], input, trace), trace };
+    if (calls.every((c) => c.name === "flag_low_stock")) return { kind: "low_stock", trace };
+    contents.push(content, { role: "user", parts: responses });
   }
-  return list;
+  throw new Error("agent: no final function call");
 }
 
 // src/agent/handler.ts
-var handler_default = {
-  fetch(request) {
-    if (request.method !== "GET") return new Response(null, { status: 405 });
-    const makeable = menus.filter((menu) => menuStatus(menu, defaultStock).status !== "blocked").length;
-    return Response.json({
-      ok: true,
-      menus: makeable,
-      env: {
-        GEMINI_API_KEY: Boolean(process.env.GEMINI_API_KEY),
-        GEMINI_MODEL: Boolean(process.env.GEMINI_MODEL)
+var MAX_TEXT_LENGTH = 200;
+function createHandler(makeGenerate) {
+  return {
+    async fetch(request) {
+      if (request.method === "GET") {
+        const { apiKey, model } = geminiEnv();
+        return Response.json({ ok: true, env: { GEMINI_API_KEY: Boolean(apiKey), GEMINI_MODEL: Boolean(model) } });
       }
-    });
-  }
-};
+      if (request.method !== "POST") return new Response(null, { status: 405 });
+      let body;
+      try {
+        body = await request.json() ?? {};
+      } catch {
+        return Response.json({ error: "bad_request" }, { status: 400 });
+      }
+      const text = typeof body.text === "string" ? body.text.trim() : "";
+      if (text === "" || text.length > MAX_TEXT_LENGTH) {
+        return Response.json({ error: "bad_request" }, { status: 400 });
+      }
+      try {
+        const input = { text, stock: parseStock(body.stock), hasOrder: body.hasOrder === true };
+        return Response.json(await runAgent(input, makeGenerate()));
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : error);
+        return Response.json({ error: "agent_failed" }, { status: 502 });
+      }
+    }
+  };
+}
+var handler_default = createHandler(createGemini);
 export {
+  MAX_TEXT_LENGTH,
+  createHandler,
   handler_default as default
 };

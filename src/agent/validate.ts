@@ -1,0 +1,86 @@
+// 모델이 보낸 음료 목록을 검사한다. 모델의 말은 믿지 않고 여기를 통과한 것만 쓴다.
+import { menus, type MenuId } from '../data/menus'
+import type { ExtraShots, Menu, Size, Sweetness, Temperature } from '../data/types'
+import { memos, type DraftDrink, type DrinkOrder, type Memo, type RejectReason } from '../logic/order'
+import { defaultOptions, sweetnessLevels } from '../logic/recipe'
+
+export const MAX_DRINKS = 10
+
+export type Validated = { drinks: DraftDrink[] } | { reject: RejectReason }
+
+const squash = (text: string) => text.replace(/\s+/g, '').toLowerCase()
+
+// 근거로 댄 표현이 정말 주문 문장에 있는지. 없으면 말하지 않은 것으로 본다(추측 방지).
+function said(input: string, evidence: unknown): boolean {
+  return typeof evidence === 'string' && squash(evidence) !== '' && squash(input).includes(squash(evidence))
+}
+
+function oneOf<T>(values: readonly T[], value: unknown): value is T {
+  return values.includes(value as T)
+}
+
+function validateDrink(raw: unknown, input: string): DraftDrink | RejectReason {
+  if (typeof raw !== 'object' || raw === null) return 'other'
+  const d = raw as Record<string, unknown>
+  const menu: Menu | undefined = menus.find((m) => m.id === d.menuId)
+  if (!menu) return 'menu'
+  const base = defaultOptions(menu)
+
+  // 온도: 하나만 파는 메뉴는 자동으로 채운다
+  let temp: Temperature | undefined
+  if (said(input, d.tempEvidence) && (d.temp === 'hot' || d.temp === 'ice')) {
+    if (!menu.temps.includes(d.temp)) return 'option'
+    temp = d.temp
+  } else if (menu.temps.length === 1) {
+    temp = menu.temps[0]
+  }
+
+  const size: Size | undefined =
+    said(input, d.sizeEvidence) && oneOf<Size>(['regular', 'large'], d.size) ? d.size : undefined
+
+  const extraShots = d.extraShots ?? 0
+  if (!oneOf<ExtraShots>([0, 1, 2], extraShots)) return 'option'
+  if (extraShots > 0 && menu.category !== 'coffee') return 'option'
+
+  // 당도: 말하지 않았으면 메뉴 기본값
+  let sweetness: Sweetness = base.sweetness
+  if (said(input, d.sweetnessEvidence) && d.sweetness !== undefined) {
+    if (!oneOf(sweetnessLevels, d.sweetness)) return 'option'
+    if (!menu.sweetener) return 'option'
+    sweetness = d.sweetness
+  }
+
+  const rawMemos = d.memos ?? []
+  if (!Array.isArray(rawMemos) || !rawMemos.every((m) => oneOf<Memo>(memos, m))) return 'other'
+  const list = [...new Set(rawMemos as Memo[])]
+  const both = (a: Memo, b: Memo) => list.includes(a) && list.includes(b)
+  if (both('less_ice', 'more_ice') || both('light', 'strong')) return 'option'
+  if (temp === 'hot' && (list.includes('less_ice') || list.includes('more_ice'))) return 'option'
+
+  return {
+    menuId: menu.id as MenuId,
+    ...(temp && { temp }),
+    ...(size && { size }),
+    extraShots,
+    sweetness,
+    memos: list,
+  }
+}
+
+// 한 잔이라도 지원하지 않으면 주문 전체를 거부한다
+export function validateDrinks(raw: unknown, input: string): Validated {
+  if (!Array.isArray(raw) || raw.length === 0) return { reject: 'not_order' }
+  if (raw.length > MAX_DRINKS) return { reject: 'too_many' }
+
+  const drinks: DraftDrink[] = []
+  for (const item of raw) {
+    const result = validateDrink(item, input)
+    if (typeof result === 'string') return { reject: result }
+    drinks.push(result)
+  }
+  return { drinks }
+}
+
+export function isComplete(drink: DraftDrink): drink is DrinkOrder {
+  return drink.temp !== undefined && drink.size !== undefined
+}

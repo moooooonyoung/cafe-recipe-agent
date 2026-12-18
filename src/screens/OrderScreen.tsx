@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { dessertIds, type DessertId } from '../data/desserts'
 import { getMenu } from '../data/menus'
 import type { Stock } from '../data/stock'
 import type { Temperature } from '../data/types'
-import { menuText, strings } from '../i18n'
+import { ingredientNames, menuText, strings } from '../i18n'
 import { planDrinks } from '../logic/inventory'
 import { markOfferHot } from '../logic/offerHot'
 import type { DraftDrink, TraceStep } from '../logic/order'
@@ -23,6 +24,8 @@ type Props = {
   onAnswer: (index: number, reply: Answer) => void
   onMake: (index: number) => void
   onTakeout: (takeout: boolean) => void
+  onDessert: (index: number, id: DessertId | null) => void
+  onTake: (index: number) => void
   onBack: () => void
 }
 
@@ -90,7 +93,7 @@ export default function OrderScreen(props: Props) {
           ))}
 
           {/* 주문마다 매장/포장. 색이 아니라 ✓와 눌린 상태로 구분한다 */}
-          {(order.drafts.length > 0 || order.items.length > 0) && (
+          {(order.drafts.length > 0 || order.items.length > 0 || order.desserts.length > 0) && (
             <div className="order__place" role="group" aria-label={t.placeLabel}>
               {([false, true] as const).map((takeout) => (
                 <button
@@ -109,6 +112,7 @@ export default function OrderScreen(props: Props) {
 
           {order.drafts.length > 0 && <Questions drafts={order.drafts} stock={stock} onAnswer={onAnswer} />}
           {order.items.length > 0 && <DrinkList order={order} stock={stock} disabled={loading} onMake={onMake} />}
+          {order.desserts.length > 0 && <DessertList {...props} />}
         </div>
 
         <TracePanel trace={order.trace} />
@@ -275,6 +279,52 @@ function DrinkList({ order, stock, disabled, onMake }: ListProps) {
             </li>
           )
         })}
+      </ul>
+    </section>
+  )
+}
+
+// 디저트: 종류를 말하지 않았으면 버튼으로 묻고, 정해지면 [꺼내기]
+function DessertList({ order, loading, onDessert, onTake }: Props) {
+  const d = strings.dessert
+  return (
+    <section aria-labelledby="order-dessert">
+      <h2 className="order__heading" id="order-dessert">
+        {d.title}
+      </h2>
+      <ul className="order__list">
+        {order.desserts.map((dessert, index) => (
+          <li key={index} className={`drink drink--row${dessert.done ? ' drink--done' : ''}`}>
+            <div className="drink__info">
+              <span className="drink__name">
+                {dessert.dessertId ? ingredientNames[dessert.dessertId] : d.cake}
+                <span>{d.count(dessert.count)}</span>
+                {order.takeout && <span className="memo">{t.place.takeout}</span>}
+              </span>
+              {!dessert.dessertId && (
+                <Question label={d.ask}>
+                  {dessertIds.map((id) => (
+                    <button key={id} type="button" className="btn" onClick={() => onDessert(index, id)}>
+                      {ingredientNames[id]}
+                    </button>
+                  ))}
+                  <button type="button" className="btn" onClick={() => onDessert(index, null)}>
+                    {d.remove}
+                  </button>
+                </Question>
+              )}
+            </div>
+            {dessert.done ? (
+              <span className="drink__done">{t.done}</span>
+            ) : (
+              dessert.dessertId && (
+                <button type="button" className="btn btn--primary" disabled={loading} onClick={() => onTake(index)}>
+                  {d.take}
+                </button>
+              )
+            )}
+          </li>
+        ))}
       </ul>
     </section>
   )

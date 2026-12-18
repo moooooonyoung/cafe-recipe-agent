@@ -125,8 +125,11 @@ function fixedMilkAskedOat(input: string) {
 }
 
 // 음료마다 따로 검사한다. 안 되는 잔은 사유와 함께 빼고 나머지는 진행한다.
-export function validateDrinks(raw: unknown, input: string): Validated {
-  if (!Array.isArray(raw) || raw.length === 0) return { reject: 'not_order' }
+// withDesserts: 디저트가 있으면 음료가 없어도 주문이다
+export function validateDrinks(raw: unknown, input: string, withDesserts = false): Validated {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return withDesserts ? { drinks: [], rejected: [], skipped: [] } : { reject: 'not_order' }
+  }
   if (raw.length > MAX_DRINKS) return { reject: 'too_many' }
 
   const drinks: DraftDrink[] = []
@@ -158,7 +161,7 @@ export function validateDrinks(raw: unknown, input: string): Validated {
       drinks.push(result)
     }
   }
-  if (drinks.length === 0) return { reject: rejected[0].reason }
+  if (drinks.length === 0 && !withDesserts) return { reject: rejected[0].reason }
   return { drinks, rejected, skipped: [...skipped] }
 }
 

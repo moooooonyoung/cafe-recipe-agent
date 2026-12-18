@@ -14,7 +14,8 @@ describe('H01: 메뉴에 없는 것이 섞여도 음료 주문은 버리지 않�
   const americano = { menuId: 'americano', temp: 'ice', tempEvidence: '아이스' }
 
   it.each(['not_order', 'menu'])('모델이 주문 전체에 %s를 붙여도 음료는 남는다', async (flag) => {
-    const result = await run('아이스 아메리카노 두잔 아 케이크도 하나', {
+    // 케이크는 디저트로 팔게 돼서(desserts.test.ts), 여기서는 안 파는 것의 예를 쓴다
+    const result = await run('아이스 아메리카노 두잔 아 샌드위치도 하나', {
       name: 'submit_order',
       args: { unsupported: [flag], drinks: [americano, americano, { menuId: 'unknown', unsupported: ['menu'] }] },
     })

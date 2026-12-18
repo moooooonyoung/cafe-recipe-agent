@@ -101,8 +101,7 @@ export const ko = {
   // 주문 입력 화면
   order: {
     open: '주문 입력',
-    cups: '잔',
-    openPending: (n: number) => `주문 ${n}잔 남음`,
+    openPending: (n: number) => `주문 ${n}개 남음`,
     title: '주문 입력',
     back: '메뉴로 돌아가기',
     label: '손님 주문',
@@ -162,6 +161,19 @@ export const ko = {
       reject: '지원하지 않는 요청 거부',
     },
   },
+  // 디저트(레시피 없이 진열장에서 꺼낸다)
+  dessert: {
+    title: '디저트',
+    guide: '진열장에서 꺼내기',
+    left: (n: number) => `남은 개수 ${n}개`,
+    complete: '꺼냈어요 · 재고 차감',
+    short: '품절 · 남은 개수가 모자라요',
+    count: (n: number) => `${n}개`,
+    ask: '어떤 케이크로 드릴까요?',
+    cake: '케이크',
+    remove: '빼기',
+    take: '꺼내기',
+  },
   // 부족 경고 한 줄
   lowStock: (list: string) => `⚠ 부족: ${list}`,
   // 재고 관리 화면
@@ -171,12 +183,13 @@ export const ko = {
     hint: '숫자는 앞으로 만들 수 있는 잔 수입니다',
     soldOut: '품절',
     refill: '채우기',
-    servings: (n: number) => `${n}잔`,
-    low: (n: number) => `부족 · ${n}잔`,
+    cups: '잔',
+    pieces: '개',
+    low: (amount: string) => `부족 · ${amount}`,
     summary: (soldOut: number, low: number) =>
       soldOut === 0 && low === 0 ? '모두 충분' : `품절 ${soldOut}개 · 부족 ${low}개`,
-    decrease: (name: string) => `${name} 1잔 줄이기`,
-    increase: (name: string) => `${name} 1잔 늘리기`,
+    decrease: (name: string, unit: string) => `${name} 1${unit} 줄이기`,
+    increase: (name: string, unit: string) => `${name} 1${unit} 늘리기`,
     reset: '초기화',
     resetAsk: '기본 재고로 되돌릴까요?',
     resetCancel: '취소',

@@ -33,6 +33,8 @@ ${menuList}
 
 - "포장", "테이크아웃"은 앱이 알아서 처리한다. unsupported에 적지 않고 음료는 평소대로 담는다.
 
+- 케이크는 음료가 아니다. drinks에 담지 말고 desserts에 담는다(치즈케이크=cheesecake, 초코케이크=chocolate_cake, 종류를 말하지 않으면 cake). 케이크만 주문하면 drinks를 비운다.
+
 # 순서 (한 번에 부를 수 있는 함수는 한꺼번에 부른다)
 1. 음료 종류마다 search_menu.
 2. 온도(한 가지만 파는 메뉴는 제외)나 사이즈가 빠진 잔이 있으면 ask_staff를 부르고 끝낸다.

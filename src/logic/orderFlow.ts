@@ -4,8 +4,10 @@ import type { Stock } from '../data/stock'
 import type { Size, Temperature } from '../data/types'
 import { completeDrink, lowStock } from './inventory'
 import { markOfferHot } from './offerHot'
+import type { DessertId } from '../data/desserts'
 import type {
   AgentResult,
+  DraftDessert,
   DraftDrink,
   DrinkOrder,
   RejectedDrink,
@@ -17,6 +19,8 @@ import { noDecisions, resolveOrder, type Decisions } from './substitution'
 
 export type OrderItem = { drink: DrinkOrder; decisions: Decisions; done: boolean }
 
+export type OrderDessert = DraftDessert & { done: boolean }
+
 export type OrderNotice =
   | { kind: 'reject'; reason: RejectReason }
   | { kind: 'completed' }
@@ -26,6 +30,7 @@ export type OrderNotice =
 export type OrderState = {
   drafts: DraftDrink[] // 되묻는 중인 잔
   items: OrderItem[] // 확정된 주문
+  desserts: OrderDessert[]
   skipped: SkippedRequest[]
   rejected: RejectedDrink[] // 지원하지 않아 뺀 잔
   trace: TraceStep[]
@@ -34,10 +39,34 @@ export type OrderState = {
   takeout: boolean // 주문 전체의 매장/포장
 }
 
-export const emptyOrder: OrderState = { drafts: [], items: [], skipped: [], rejected: [], trace: [], takeout: false }
+export const emptyOrder: OrderState = {
+  drafts: [],
+  items: [],
+  desserts: [],
+  skipped: [],
+  rejected: [],
+  trace: [],
+  takeout: false,
+}
 
-// 확인할 것이 남은 잔이나 아직 만들지 않은 잔이 있다
-export const hasOpenOrder = (state: OrderState) => state.drafts.length > 0 || state.items.some((item) => !item.done)
+// 아직 만들거나 꺼내지 않은 것의 수(되묻는 중인 잔은 빼고)
+export const pendingCount = (state: OrderState) =>
+  state.items.filter((item) => !item.done).length +
+  state.desserts.filter((d) => !d.done).reduce((sum, d) => sum + d.count, 0)
+
+// 확인할 것이 남은 잔이나 아직 만들지 않은 것이 있다
+export const hasOpenOrder = (state: OrderState) => state.drafts.length > 0 || pendingCount(state) > 0
+
+// 디저트 count개를 꺼낸다. 남은 개수가 모자라면 undefined.
+export function takeDessert(stock: Stock, id: DessertId, count: number): Stock | undefined {
+  return stock[id] >= count ? { ...stock, [id]: stock[id] - count } : undefined
+}
+
+// 케이크 종류를 고른다. null이면 그 항목을 뺀다.
+export function answerDessert(state: OrderState, index: number, id: DessertId | null): OrderState {
+  const desserts = state.desserts.flatMap((d, i) => (i !== index ? [d] : id ? [{ ...d, dessertId: id }] : []))
+  return { ...state, desserts }
+}
 
 // 얼음 메모는 HOT에 붙지 않는다
 function toHot<T extends DraftDrink>(input: T): T {
@@ -73,7 +102,14 @@ export function completeAll(state: OrderState, stock: Stock): { state: OrderStat
     if (!next) return undefined
     left = next
   }
-  return { state: { ...state, items: state.items.map((item) => ({ ...item, done: true })) }, stock: left }
+  for (const dessert of state.desserts) {
+    if (dessert.done) continue
+    const next = dessert.dessertId && takeDessert(left, dessert.dessertId, dessert.count)
+    if (!next) return undefined
+    left = next
+  }
+  const done = <T,>(list: T[]) => list.map((entry) => ({ ...entry, done: true }))
+  return { state: { ...state, items: done(state.items), desserts: done(state.desserts) }, stock: left }
 }
 
 // 에이전트 결과를 화면 상태에 반영한다. 재고가 바뀌면 stock에 새 재고를 담는다.
@@ -90,6 +126,7 @@ export function receive(state: OrderState, result: AgentResult, stock: Stock): {
           {
             ...emptyOrder,
             drafts: result.drinks,
+            desserts: (result.desserts ?? []).map((d) => ({ ...d, done: false })),
             skipped,
             rejected: result.rejected ?? [],
             takeout: result.takeout ?? false,

@@ -1,3 +1,4 @@
+import { DEFAULT_DESSERTS, dessertIds } from './desserts'
 import { ingredients, type IngredientId } from './ingredients'
 
 // 재료별로 남은 잔 수. 0이면 품절.
@@ -10,5 +11,8 @@ export const MAX_SERVINGS = 99
 
 // 기본 재고. [초기화] 버튼을 누르면 이 상태로 돌아간다.
 export const defaultStock = Object.fromEntries(
-  Object.keys(ingredients).map((id) => [id, DEFAULT_SERVINGS]),
+  Object.keys(ingredients).map((id) => [
+    id,
+    (dessertIds as readonly string[]).includes(id) ? DEFAULT_DESSERTS : DEFAULT_SERVINGS,
+  ]),
 ) as Stock

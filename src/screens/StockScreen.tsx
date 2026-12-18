@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { IngredientId } from '../data/ingredients'
-import { DEFAULT_SERVINGS, MAX_SERVINGS, defaultStock, type Stock } from '../data/stock'
+import { MAX_SERVINGS, defaultStock, type Stock } from '../data/stock'
+import { stockUnit } from '../logic/stockUnit'
 import { ingredientNames, strings } from '../i18n'
 import { lowStock } from '../logic/inventory'
 import { stockListIds } from '../logic/stock'
@@ -74,19 +75,20 @@ export default function StockScreen({ stock, onChange, onReset, onBack }: Props)
           const servings = stock[id]
           const out = servings === 0
           const name = ingredientNames[id]
+          const unit = stockUnit(id)
           const tone = out ? 'stock-item--out' : low.has(id) ? 'stock-item--low' : ''
           return (
             <li key={id} className={`stock-item ${tone}`}>
               <span className="stock-item__name">{name}</span>
               {/* 색만으로 구분하지 않도록 기호와 글자를 함께 쓴다 */}
               <span className="stock-item__state">
-                {out ? `✕ ${t.soldOut}` : low.has(id) ? `⚠ ${t.low(servings)}` : t.servings(servings)}
+                {out ? `✕ ${t.soldOut}` : low.has(id) ? `⚠ ${t.low(servings + unit)}` : servings + unit}
               </span>
               <div className="stock-item__actions">
                 <button
                   type="button"
                   className="btn"
-                  aria-label={t.decrease(name)}
+                  aria-label={t.decrease(name, unit)}
                   disabled={out}
                   onClick={() => onChange(id, servings - 1)}
                 >
@@ -95,14 +97,14 @@ export default function StockScreen({ stock, onChange, onReset, onBack }: Props)
                 <button
                   type="button"
                   className="btn"
-                  aria-label={t.increase(name)}
+                  aria-label={t.increase(name, unit)}
                   disabled={servings === MAX_SERVINGS}
                   onClick={() => onChange(id, servings + 1)}
                 >
                   +
                 </button>
                 {/* 한 번에 품절로, 품절이면 한 번에 기본 잔 수로 채운다 */}
-                <button type="button" className="btn" onClick={() => onChange(id, out ? DEFAULT_SERVINGS : 0)}>
+                <button type="button" className="btn" onClick={() => onChange(id, out ? defaultStock[id] : 0)}>
                   {out ? t.refill : t.soldOut}
                 </button>
               </div>

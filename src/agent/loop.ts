@@ -13,6 +13,7 @@ import {
   type TraceStep,
 } from '../logic/order'
 import { markOfferHot } from '../logic/offerHot'
+import { validateDesserts } from './desserts'
 import { saidTakeout } from './takeout'
 import { runTool } from './tools'
 import { isComplete, validateDrinks } from './validate'
@@ -65,28 +66,36 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
   const drinkList: unknown[] = Array.isArray(call.args.drinks) ? call.args.drinks : []
   const sellable = drinkList.some((d) => menus.some((m) => m.id === (d as { menuId?: unknown } | null)?.menuId))
   const flagged: unknown[] = Array.isArray(call.args.unsupported) ? call.args.unsupported : []
-  const unsupported = flagged.filter((r) => !(sellable && (r === 'not_order' || r === 'menu')))
+  const desserts = validateDesserts(call.args.desserts, input.text)
+  const unsupported = flagged.filter((r) => !((sellable || desserts.length > 0) && (r === 'not_order' || r === 'menu')))
   const skipped = skippableRequests.filter((r) => unsupported.includes(r))
   const blocking = unsupported.find((r) => !skippableRequests.some((s) => s === r))
   if (blocking !== undefined) return reject(rejectReasons.find((r) => r === blocking) ?? 'other')
 
-  const result = validateDrinks(call.args.drinks, input.text)
+  const result = validateDrinks(call.args.drinks, input.text, desserts.length > 0)
   if ('reject' in result) return reject(result.reject)
+  // 모델이 디저트를 '없는 음료'로 담은 경우: 디저트로 받았으니 거부로 알리지 않는다
+  const asDrink = desserts.length > 0 && !(Array.isArray(call.args.desserts) && call.args.desserts.length > 0)
+  const rejected = result.rejected.filter((r) => !(asDrink && !r.menuId && r.reason === 'menu'))
   const allSkipped = [...new Set([...skipped, ...result.skipped])]
   const notice = {
     ...(saidTakeout(input.text) && { takeout: true as const }),
     ...(allSkipped.length > 0 && { skipped: allSkipped }),
-    ...(result.rejected.length > 0 && { rejected: result.rejected }),
+    ...(rejected.length > 0 && { rejected }),
+    ...(desserts.length > 0 && { desserts }),
   }
-  if (result.rejected.length > 0) trace.push({ tool: 'check', result: 'reject' })
+  if (rejected.length > 0) trace.push({ tool: 'check', result: 'reject' })
 
   // 되물을지는 모델이 아니라 코드가 정한다
   const drinks = markOfferHot(result.drinks, input.stock)
   const offering = drinks.some((d) => d.offerHot)
-  if (drinks.every(isComplete) && !offering) return { kind: 'order', drinks: drinks.filter(isComplete), ...notice }
+  const known = desserts.every((d) => d.dessertId)
+  if (drinks.every(isComplete) && !offering && known) {
+    return { kind: 'order', drinks: drinks.filter(isComplete), ...notice }
+  }
 
   // 작업 기록에는 실제로 되물을 때만 남긴다(모델이 ask_staff를 불렀어도 빠진 것이 없으면 적지 않는다)
-  if (!drinks.every(isComplete)) {
+  if (!drinks.every(isComplete) || !known) {
     trace.push(call.name === 'ask_staff' ? { tool: 'ask_staff' } : { tool: 'check', result: 'ask' })
   }
   if (offering) trace.push({ tool: 'check', result: 'offer_hot' })

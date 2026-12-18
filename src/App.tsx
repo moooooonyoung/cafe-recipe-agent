@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import type { DessertId } from './data/desserts'
 import type { MenuId } from './data/menus'
 import type { Options } from './data/types'
 import { completeDrink } from './logic/inventory'
 import { markOfferHot } from './logic/offerHot'
-import { answer, switchToHot, type OrderItem } from './logic/orderFlow'
+import { strings } from './i18n'
+import { answer, answerDessert, pendingCount, switchToHot, takeDessert, type OrderItem } from './logic/orderFlow'
 import { noDecisions, type Decisions, type ResolvedLine } from './logic/substitution'
+import DessertScreen from './screens/DessertScreen'
 import GuideScreen from './screens/GuideScreen'
 import MenuScreen from './screens/MenuScreen'
 import OptionsScreen from './screens/OptionsScreen'
@@ -21,6 +24,8 @@ type Screen =
   | { name: 'options'; menuId: MenuId }
   | { name: 'guide'; menuId: MenuId; options: Options; decisions: Decisions }
   | { name: 'orderGuide'; index: number }
+  | { name: 'dessert'; dessertId: DessertId }
+  | { name: 'orderDessert'; index: number }
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'menu' })
@@ -32,6 +37,11 @@ export default function App() {
   // 음료 1잔 완성: 실제로 쓴 재료를 1잔분씩 차감한다
   function deduct(lines: ResolvedLine[]) {
     const next = completeDrink(stock, lines)
+    if (next) replace(next)
+  }
+
+  function take(id: DessertId, count: number) {
+    const next = takeDessert(stock, id, count)
     if (next) replace(next)
   }
 
@@ -53,6 +63,8 @@ export default function App() {
           onAnswer={(index, reply) => setOrder(answer(order, index, reply, stock))}
           onMake={(index) => setScreen({ name: 'orderGuide', index })}
           onTakeout={(takeout) => setOrder({ ...order, takeout })}
+          onDessert={(index, id) => setOrder(answerDessert(order, index, id))}
+          onTake={(index) => setScreen({ name: 'orderDessert', index })}
           onBack={toMenu}
         />
       )
@@ -76,6 +88,41 @@ export default function App() {
           onComplete={(lines) => {
             deduct(lines)
             updateItem(screen.index, { done: true })
+            toOrder()
+          }}
+        />
+      )
+    }
+    case 'dessert':
+      return (
+        <DessertScreen
+          dessertId={screen.dessertId}
+          count={1}
+          stock={stock}
+          backLabel={strings.guide.toMenu}
+          onBack={toMenu}
+          onComplete={() => {
+            take(screen.dessertId, 1)
+            toMenu()
+          }}
+        />
+      )
+    case 'orderDessert': {
+      const { dessertId, count } = order.desserts[screen.index]
+      return (
+        <DessertScreen
+          dessertId={dessertId!}
+          count={count}
+          stock={stock}
+          takeout={order.takeout}
+          backLabel={strings.guide.toOrder}
+          onBack={toOrder}
+          onComplete={() => {
+            take(dessertId!, count)
+            setOrder({
+              ...order,
+              desserts: order.desserts.map((d, i) => (i === screen.index ? { ...d, done: true } : d)),
+            })
             toOrder()
           }}
         />
@@ -112,7 +159,8 @@ export default function App() {
           stock={stock}
           onOpenStock={() => setScreen({ name: 'stock' })}
           onOpenOrder={toOrder}
-          pendingCount={order.items.filter((item) => !item.done).length}
+          pendingCount={pendingCount(order)}
+          onDessert={(dessertId) => setScreen({ name: 'dessert', dessertId })}
           onSelect={(menuId) => setScreen({ name: 'options', menuId })}
         />
       )

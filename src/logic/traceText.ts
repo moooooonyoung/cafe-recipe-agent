@@ -18,6 +18,7 @@ export function traceText(step: TraceStep): { name: string; text: string } {
       if (step.soldOut.length > 0) parts.push(strings.reason.soldOut(names(step.soldOut)))
       parts.push(t.status[step.status])
       if (step.servings !== undefined) parts.push(t.servings(step.servings))
+      // 재고가 잔 수라서 여기는 항상 '잔'이다
       return { name: step.tool, text: parts.join(' · ') }
     }
     case 'find_substitute': {

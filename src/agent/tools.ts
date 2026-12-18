@@ -1,5 +1,6 @@
 // 모델에게 알려주는 도구(함수) 선언과, 결과를 만드는 실행 코드. 판단은 모두 src/logic과 데이터에서 나온다.
 import type { FunctionDeclaration } from '@google/genai'
+import { dessertIds } from '../data/desserts'
 import { ingredients, type IngredientId } from '../data/ingredients'
 import { menus, type MenuId } from '../data/menus'
 import type { Stock } from '../data/stock'
@@ -40,6 +41,15 @@ const drinkSchema = object(
 )
 const drinksSchema = { type: 'array', items: drinkSchema, maxItems: MAX_DRINKS, description: '음료 1잔마다 항목 1개' }
 
+const dessertsSchema = {
+  type: 'array',
+  items: object({ dessertId: oneOf([...dessertIds, 'cake']), count: { type: 'integer', minimum: 1, maximum: 10 } }, [
+    'dessertId',
+    'count',
+  ]),
+  description: '케이크. 종류를 말하지 않았으면 dessertId는 cake',
+}
+
 // 음료에 붙지 않는 것만. 음료에 대한 요청은 그 잔의 unsupported에 적게 해야 다른 잔이 살아남는다.
 const unsupportedSchema = { type: 'array', items: oneOf(['not_order']) }
 
@@ -73,12 +83,18 @@ export const declarations: FunctionDeclaration[] = [
   {
     name: 'ask_staff',
     description: '온도나 사이즈를 말하지 않은 음료가 있으면 직원에게 되묻는다. 주문의 모든 잔을 넘긴다.',
-    parametersJsonSchema: object({ drinks: drinksSchema, unsupported: unsupportedSchema }, ['drinks']),
+    parametersJsonSchema: object(
+      { drinks: drinksSchema, desserts: dessertsSchema, unsupported: unsupportedSchema },
+      ['drinks'],
+    ),
   },
   {
     name: 'submit_order',
     description: '해석을 마친 주문을 낸다. 지원하지 않는 요청이 있으면 unsupported에 적는다.',
-    parametersJsonSchema: object({ drinks: drinksSchema, unsupported: unsupportedSchema }, ['drinks']),
+    parametersJsonSchema: object(
+      { drinks: drinksSchema, desserts: dessertsSchema, unsupported: unsupportedSchema },
+      ['drinks'],
+    ),
   },
   {
     name: 'complete_order',

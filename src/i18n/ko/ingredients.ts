@@ -16,4 +16,6 @@ export const ingredientNames: Record<IngredientId, string> = {
   lemon_syrup: '레몬청',
   grapefruit_syrup: '자몽청',
   chamomile_teabag: '캐모마일 티백',
+  cheesecake: '치즈케이크',
+  chocolate_cake: '초코케이크',
 }

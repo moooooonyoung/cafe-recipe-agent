@@ -14,15 +14,25 @@ var ingredients = {
   strawberry_puree: { unit: "g" },
   lemon_syrup: { unit: "ml" },
   grapefruit_syrup: { unit: "ml" },
-  chamomile_teabag: { unit: "ea" }
+  chamomile_teabag: { unit: "ea" },
+  // 디저트(data/desserts.ts): 남은 개수
+  cheesecake: { unit: "ea" },
+  chocolate_cake: { unit: "ea" }
 };
+
+// src/data/desserts.ts
+var dessertIds = ["cheesecake", "chocolate_cake"];
+var DEFAULT_DESSERTS = 10;
 
 // src/data/stock.ts
 var DEFAULT_SERVINGS = 20;
 var LOW_STOCK_SERVINGS = 5;
 var MAX_SERVINGS = 99;
 var defaultStock = Object.fromEntries(
-  Object.keys(ingredients).map((id) => [id, DEFAULT_SERVINGS])
+  Object.keys(ingredients).map((id) => [
+    id,
+    dessertIds.includes(id) ? DEFAULT_DESSERTS : DEFAULT_SERVINGS
+  ])
 );
 
 // src/logic/stockStorage.ts
@@ -509,6 +519,8 @@ ${menuList}
 
 - "포장", "테이크아웃"은 앱이 알아서 처리한다. unsupported에 적지 않고 음료는 평소대로 담는다.
 
+- 케이크는 음료가 아니다. drinks에 담지 말고 desserts에 담는다(치즈케이크=cheesecake, 초코케이크=chocolate_cake, 종류를 말하지 않으면 cake). 케이크만 주문하면 drinks를 비운다.
+
 # 순서 (한 번에 부를 수 있는 함수는 한꺼번에 부른다)
 1. 음료 종류마다 search_menu.
 2. 온도(한 가지만 파는 메뉴는 제외)나 사이즈가 빠진 잔이 있으면 ask_staff를 부르고 끝낸다.
@@ -704,8 +716,10 @@ function fixedMilkAskedOat(input) {
   }
   return { ids, otherOat: rest.includes("오트") };
 }
-function validateDrinks(raw, input) {
-  if (!Array.isArray(raw) || raw.length === 0) return { reject: "not_order" };
+function validateDrinks(raw, input, withDesserts = false) {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return withDesserts ? { drinks: [], rejected: [], skipped: [] } : { reject: "not_order" };
+  }
   if (raw.length > MAX_DRINKS) return { reject: "too_many" };
   const drinks = [];
   const rejected = [];
@@ -731,7 +745,7 @@ function validateDrinks(raw, input) {
       drinks.push(result);
     }
   }
-  if (drinks.length === 0) return { reject: rejected[0].reason };
+  if (drinks.length === 0 && !withDesserts) return { reject: rejected[0].reason };
   return { drinks, rejected, skipped: [...skipped] };
 }
 function isComplete(drink) {
@@ -763,6 +777,14 @@ var drinkSchema = object(
   ["menuId"]
 );
 var drinksSchema = { type: "array", items: drinkSchema, maxItems: MAX_DRINKS, description: "음료 1잔마다 항목 1개" };
+var dessertsSchema = {
+  type: "array",
+  items: object({ dessertId: oneOf2([...dessertIds, "cake"]), count: { type: "integer", minimum: 1, maximum: 10 } }, [
+    "dessertId",
+    "count"
+  ]),
+  description: "케이크. 종류를 말하지 않았으면 dessertId는 cake"
+};
 var unsupportedSchema = { type: "array", items: oneOf2(["not_order"]) };
 var declarations = [
   {
@@ -794,12 +816,18 @@ var declarations = [
   {
     name: "ask_staff",
     description: "온도나 사이즈를 말하지 않은 음료가 있으면 직원에게 되묻는다. 주문의 모든 잔을 넘긴다.",
-    parametersJsonSchema: object({ drinks: drinksSchema, unsupported: unsupportedSchema }, ["drinks"])
+    parametersJsonSchema: object(
+      { drinks: drinksSchema, desserts: dessertsSchema, unsupported: unsupportedSchema },
+      ["drinks"]
+    )
   },
   {
     name: "submit_order",
     description: "해석을 마친 주문을 낸다. 지원하지 않는 요청이 있으면 unsupported에 적는다.",
-    parametersJsonSchema: object({ drinks: drinksSchema, unsupported: unsupportedSchema }, ["drinks"])
+    parametersJsonSchema: object(
+      { drinks: drinksSchema, desserts: dessertsSchema, unsupported: unsupportedSchema },
+      ["drinks"]
+    )
   },
   {
     name: "complete_order",
@@ -915,6 +943,28 @@ function markOfferHot(input, stock) {
   });
 }
 
+// src/agent/desserts.ts
+var kinds = {
+  cheesecake: /치즈(케이크|케익)|치케/,
+  chocolate_cake: /(초코|초콜릿|초콜렛)(케이크|케익)/
+};
+var anyCake = /케이크|케익|치케/;
+var MAX_COUNT = 10;
+var count = (value) => typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_COUNT ? value : 1;
+function validateDesserts(raw, input) {
+  const text = input.replace(/\s+/g, "");
+  if (!anyCake.test(text)) return [];
+  const said2 = Object.keys(kinds).filter((id) => kinds[id].test(text));
+  const items = Array.isArray(raw) ? raw : [];
+  if (items.length === 0) {
+    return said2.length > 0 ? said2.map((dessertId) => ({ dessertId, count: 1 })) : [{ count: 1 }];
+  }
+  return items.map((item) => {
+    const dessertId = said2.find((id) => id === item?.dessertId);
+    return { ...dessertId && { dessertId }, count: count(item?.count) };
+  });
+}
+
 // src/agent/takeout.ts
 function saidTakeout(input) {
   const text = input.replace(/\s+/g, "");
@@ -954,23 +1004,30 @@ function finish(call, input, trace) {
   const drinkList = Array.isArray(call.args.drinks) ? call.args.drinks : [];
   const sellable = drinkList.some((d) => menus.some((m) => m.id === d?.menuId));
   const flagged = Array.isArray(call.args.unsupported) ? call.args.unsupported : [];
-  const unsupported = flagged.filter((r) => !(sellable && (r === "not_order" || r === "menu")));
+  const desserts = validateDesserts(call.args.desserts, input.text);
+  const unsupported = flagged.filter((r) => !((sellable || desserts.length > 0) && (r === "not_order" || r === "menu")));
   const skipped = skippableRequests.filter((r) => unsupported.includes(r));
   const blocking = unsupported.find((r) => !skippableRequests.some((s) => s === r));
   if (blocking !== void 0) return reject(rejectReasons.find((r) => r === blocking) ?? "other");
-  const result = validateDrinks(call.args.drinks, input.text);
+  const result = validateDrinks(call.args.drinks, input.text, desserts.length > 0);
   if ("reject" in result) return reject(result.reject);
+  const asDrink = desserts.length > 0 && !(Array.isArray(call.args.desserts) && call.args.desserts.length > 0);
+  const rejected = result.rejected.filter((r) => !(asDrink && !r.menuId && r.reason === "menu"));
   const allSkipped = [.../* @__PURE__ */ new Set([...skipped, ...result.skipped])];
   const notice = {
     ...saidTakeout(input.text) && { takeout: true },
     ...allSkipped.length > 0 && { skipped: allSkipped },
-    ...result.rejected.length > 0 && { rejected: result.rejected }
+    ...rejected.length > 0 && { rejected },
+    ...desserts.length > 0 && { desserts }
   };
-  if (result.rejected.length > 0) trace.push({ tool: "check", result: "reject" });
+  if (rejected.length > 0) trace.push({ tool: "check", result: "reject" });
   const drinks = markOfferHot(result.drinks, input.stock);
   const offering = drinks.some((d) => d.offerHot);
-  if (drinks.every(isComplete) && !offering) return { kind: "order", drinks: drinks.filter(isComplete), ...notice };
-  if (!drinks.every(isComplete)) {
+  const known = desserts.every((d) => d.dessertId);
+  if (drinks.every(isComplete) && !offering && known) {
+    return { kind: "order", drinks: drinks.filter(isComplete), ...notice };
+  }
+  if (!drinks.every(isComplete) || !known) {
     trace.push(call.name === "ask_staff" ? { tool: "ask_staff" } : { tool: "check", result: "ask" });
   }
   if (offering) trace.push({ tool: "check", result: "offer_hot" });

@@ -23,6 +23,9 @@ export const ingredients = {
   lemon_syrup: { unit: 'ml' },
   grapefruit_syrup: { unit: 'ml' },
   chamomile_teabag: { unit: 'ea' },
+  // 디저트(data/desserts.ts): 남은 개수
+  cheesecake: { unit: 'ea' },
+  chocolate_cake: { unit: 'ea' },
 } as const satisfies Record<string, IngredientInfo>
 
 export type IngredientId = keyof typeof ingredients

@@ -1,7 +1,8 @@
+import { dessertIds, type DessertId } from '../data/desserts'
 import { categoryOrder, menus, type MenuId } from '../data/menus'
 import type { Stock } from '../data/stock'
 import type { Temperature } from '../data/types'
-import { menuText, strings } from '../i18n'
+import { ingredientNames, menuText, strings } from '../i18n'
 import { menuStatus, unavailableTemps } from '../logic/status'
 import LowStockLine from './LowStockLine'
 import './MenuScreen.css'
@@ -12,12 +13,14 @@ type Props = {
   onOpenOrder: () => void
   pendingCount: number // 아직 완성하지 않은 주문 잔 수
   onSelect: (menuId: MenuId) => void
+  onDessert: (id: DessertId) => void
 }
 
 const t = strings.menu
 const tempOrder: readonly Temperature[] = ['ice', 'hot']
 
-export default function MenuScreen({ stock, onOpenStock, onOpenOrder, pendingCount, onSelect }: Props) {
+export default function MenuScreen(props: Props) {
+  const { stock, onOpenStock, onOpenOrder, pendingCount, onSelect, onDessert } = props
   return (
     <main className="menu">
       <header className="menu__header">
@@ -98,6 +101,40 @@ export default function MenuScreen({ stock, onOpenStock, onOpenOrder, pendingCou
             </ul>
           </section>
         ))}
+        <section aria-labelledby="menu-group-dessert">
+          <h2 className="menu-group__title" id="menu-group-dessert">
+            {strings.dessert.title}
+          </h2>
+          <ul className="menu-group__list">
+            {dessertIds.map((id) => {
+              const content = (
+                <>
+                  <span className="menu-card__main">
+                    <span className="menu-card__name">{ingredientNames[id]}</span>
+                  </span>
+                  {stock[id] === 0 && (
+                    <span className="badge badge--danger">
+                      <span className="badge__label">{strings.stock.soldOut}</span>
+                    </span>
+                  )}
+                </>
+              )
+              return (
+                <li key={id}>
+                  {stock[id] === 0 ? (
+                    <div className="menu-card menu-card--blocked" aria-disabled="true">
+                      {content}
+                    </div>
+                  ) : (
+                    <button type="button" className="menu-card menu-card--ok" onClick={() => onDessert(id)}>
+                      {content}
+                    </button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       </div>
     </main>
   )

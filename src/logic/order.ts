@@ -1,4 +1,5 @@
 // 에이전트(서버)와 화면이 같이 쓰는 주문의 모양. 양(g·ml)은 여기에 없다: 화면이 데이터에서 계산한다.
+import type { DessertId } from '../data/desserts'
 import type { IngredientId } from '../data/ingredients'
 import type { MenuId } from '../data/menus'
 import type { ExtraShots, Size, Sweetness, Temperature } from '../data/types'
@@ -36,8 +37,16 @@ export type SkippedRequest = (typeof skippableRequests)[number]
 // 지원하지 않아 뺀 잔. 메뉴를 알 수 없으면 menuId가 없다.
 export type RejectedDrink = { menuId?: MenuId; reason: RejectReason }
 
+// 케이크 종류를 말하지 않았으면 dessertId가 없다(되묻는다)
+export type DraftDessert = { dessertId?: DessertId; count: number }
+
 // 주문에 함께 알리는 것
-export type OrderExtras = { skipped?: SkippedRequest[]; rejected?: RejectedDrink[]; takeout?: true }
+export type OrderExtras = {
+  skipped?: SkippedRequest[]
+  rejected?: RejectedDrink[]
+  takeout?: true
+  desserts?: DraftDessert[]
+}
 
 // 에이전트 작업 기록 한 줄. 'check'는 모델이 부른 도구가 아니라 코드의 안전장치가 내린 판단이다.
 export type TraceStep =

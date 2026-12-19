@@ -166,7 +166,7 @@ export const ko = {
     title: '디저트',
     guide: '진열장에서 꺼내기',
     left: (n: number) => `남은 개수 ${n}개`,
-    complete: '꺼냈어요 · 재고 차감',
+    complete: '꺼냈어요',
     short: '품절 · 남은 개수가 모자라요',
     count: (n: number) => `${n}개`,
     ask: '어떤 케이크로 드릴까요?',

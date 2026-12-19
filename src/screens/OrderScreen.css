@@ -19,7 +19,7 @@
   line-height: var(--line-height-tight);
 }
 
-/* 처음 화면의 왼쪽 칸: 위는 입력과 주문표(스크롤), 아래는 늘 보이는 작업 기록 */
+/* 처음 화면의 오른쪽 칸: 위는 입력과 주문표(스크롤), 아래는 늘 보이는 작업 기록 */
 .home > .order {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,7 @@
-/* 처음 화면(1280×800): 왼쪽 주문, 오른쪽 메뉴판. 두 칸이 따로 스크롤된다 */
+/* 처음 화면(1280×800): 왼쪽 메뉴판, 오른쪽 주문. 두 칸이 따로 스크롤된다 */
 .home {
   display: grid;
-  grid-template-columns: minmax(400px, 5fr) minmax(580px, 7fr);
+  grid-template-columns: minmax(580px, 7fr) minmax(400px, 5fr);
   height: 100vh;
   height: 100dvh;
 }

@@ -151,9 +151,16 @@ export default function App() {
         />
       )
     default:
-      // POS처럼 왼쪽은 주문, 오른쪽은 메뉴판
+      // POS처럼 왼쪽은 메뉴판, 오른쪽은 주문
       return (
         <div className="home">
+          <MenuScreen
+            stock={stock}
+            disabled={loading}
+            onOpenStock={() => setScreen({ name: 'stock' })}
+            onDessert={(dessertId) => setScreen({ name: 'dessert', dessertId })}
+            onSelect={(menuId) => setScreen({ name: 'options', menuId })}
+          />
           <OrderScreen
             order={order}
             stock={stock}
@@ -165,13 +172,6 @@ export default function App() {
             onTakeout={(takeout) => setOrder({ ...order, takeout })}
             onDessert={(index, id) => setOrder(answerDessert(order, index, id))}
             onTake={(index) => setScreen({ name: 'orderDessert', index })}
-          />
-          <MenuScreen
-            stock={stock}
-            disabled={loading}
-            onOpenStock={() => setScreen({ name: 'stock' })}
-            onDessert={(dessertId) => setScreen({ name: 'dessert', dessertId })}
-            onSelect={(menuId) => setScreen({ name: 'options', menuId })}
           />
         </div>
       )

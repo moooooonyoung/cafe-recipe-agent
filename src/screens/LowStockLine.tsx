@@ -10,7 +10,7 @@ export default function LowStockLine({ stock }: { stock: Stock }) {
   const list = low.map((id) => `${ingredientNames[id]} ${stock[id]}${stockUnit(id)}`).join(', ')
   return (
     <p className="low-stock" role="status">
-      {strings.lowStock(list)}
+      <span className="low-stock__text">{strings.lowStock(list)}</span>
     </p>
   )
 }

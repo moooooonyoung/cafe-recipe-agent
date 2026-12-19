@@ -153,10 +153,28 @@ button {
   color: var(--color-danger-ink);
 }
 
-/* 부족 경고: 빨강(품절)·노랑(대체 필요)은 쓰지 않는다 */
+/* 부족 경고: 검은 바탕에서 눈에 띄게 빨간 배지. 품절 표시와는 ⚠와 '부족' 글자로 구분한다 */
 .low-stock {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 40px;
   margin: 0;
+  padding: 2px var(--space-4);
+  border-radius: 20px;
+  background: var(--color-danger);
+  color: var(--color-on-page);
+  font-size: 0.875rem;
   font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}
+
+/* 제목 줄 높이 안에 들어오도록 세 줄까지. 전체 목록은 재고 관리에 있다 */
+.low-stock__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .btn:disabled {

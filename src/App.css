@@ -1,5 +1,6 @@
 /* 처음 화면(1280×800): 왼쪽 메뉴판, 오른쪽 주문. 두 칸이 따로 스크롤된다 */
 .home {
+  --home-head: 56px; /* 메뉴판 제목 줄 높이 */
   display: grid;
   grid-template-columns: minmax(580px, 7fr) minmax(400px, 5fr);
   height: 100vh;
@@ -14,8 +15,13 @@
   padding: var(--space-3) var(--space-4);
 }
 
+/* 입력창이 왼쪽 메뉴판의 윗선에서 시작하도록, 제목 줄 높이만큼 비운다 */
 .home > .order {
-  padding-block: var(--space-2);
+  padding-block: calc(var(--space-3) * 2 + var(--home-head)) var(--space-2);
+}
+
+.home .menu__header {
+  height: var(--home-head);
 }
 
 .home > .menu {

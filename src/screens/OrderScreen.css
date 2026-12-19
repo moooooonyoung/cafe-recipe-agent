@@ -252,12 +252,26 @@
   font-size: 1rem;
 }
 
+/* 10잔이 1280×800에 들어오도록 입력 문장과 위아래 여백을 줄인다 */
+.order__slip.order__slip--dense {
+  padding-block: var(--space-1);
+}
+
+.order__slip--dense .order__said {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.home > .order .order__body {
+  gap: var(--space-1);
+}
+
 .order__slip--dense .drink {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--space-2);
-  min-height: 46px;
+  min-height: 45px;
   padding: 0;
   border-bottom-width: 1px;
 }
@@ -324,9 +338,9 @@
   flex: none;
   max-height: 30%;
   overflow-y: auto;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-3);
   font-size: 0.875rem;
-  line-height: 1.35;
+  line-height: 1.2;
   border: var(--border) solid var(--color-line);
   border-radius: var(--radius);
   background: #20201e;

@@ -5,7 +5,8 @@ import type { Options } from './data/types'
 import { completeDrink } from './logic/inventory'
 import { markOfferHot } from './logic/offerHot'
 import { strings } from './i18n'
-import { answer, answerDessert, pendingCount, switchToHot, takeDessert, type OrderItem } from './logic/orderFlow'
+import { answer, answerDessert, switchToHot, takeDessert, type OrderItem } from './logic/orderFlow'
+import './App.css'
 import { noDecisions, type Decisions, type ResolvedLine } from './logic/substitution'
 import DessertScreen from './screens/DessertScreen'
 import GuideScreen from './screens/GuideScreen'
@@ -20,7 +21,6 @@ import { useStock } from './useStock'
 type Screen =
   | { name: 'menu' }
   | { name: 'stock' }
-  | { name: 'order' }
   | { name: 'options'; menuId: MenuId }
   | { name: 'guide'; menuId: MenuId; options: Options; decisions: Decisions }
   | { name: 'orderGuide'; index: number }
@@ -37,7 +37,8 @@ export default function App() {
     setMenuTakeout(false)
     setScreen({ name: 'menu' })
   }
-  const toOrder = () => setScreen({ name: 'order' })
+  // 주문 입력·주문표와 메뉴판은 처음 화면 하나에 함께 있다
+  const toOrder = toMenu
 
   // 음료 1잔 완성: 실제로 쓴 재료를 1잔분씩 차감한다
   function deduct(lines: ResolvedLine[]) {
@@ -57,22 +58,6 @@ export default function App() {
   switch (screen.name) {
     case 'stock':
       return <StockScreen stock={stock} onChange={set} onReset={reset} onBack={toMenu} />
-    case 'order':
-      return (
-        <OrderScreen
-          order={order}
-          stock={stock}
-          loading={loading}
-          failed={failed}
-          onSubmit={submit}
-          onAnswer={(index, reply) => setOrder(answer(order, index, reply, stock))}
-          onMake={(index) => setScreen({ name: 'orderGuide', index })}
-          onTakeout={(takeout) => setOrder({ ...order, takeout })}
-          onDessert={(index, id) => setOrder(answerDessert(order, index, id))}
-          onTake={(index) => setScreen({ name: 'orderDessert', index })}
-          onBack={toMenu}
-        />
-      )
     case 'orderGuide': {
       const { drink, decisions } = order.items[screen.index]
       const offerHot = markOfferHot([drink], stock)[0].offerHot
@@ -90,6 +75,7 @@ export default function App() {
           onDecisions={(next) => updateItem(screen.index, { decisions: next })}
           fromOrder
           onBack={toOrder}
+          onHome={toMenu}
           onComplete={(lines) => {
             deduct(lines)
             updateItem(screen.index, { done: true })
@@ -157,6 +143,7 @@ export default function App() {
           onDecisions={(decisions) => setScreen({ ...screen, decisions })}
           onBack={() => setScreen({ name: 'options', menuId: screen.menuId })}
           onExit={toMenu}
+          onHome={toMenu}
           onComplete={(lines) => {
             deduct(lines)
             toMenu()
@@ -164,15 +151,29 @@ export default function App() {
         />
       )
     default:
+      // POS처럼 왼쪽은 주문, 오른쪽은 메뉴판
       return (
-        <MenuScreen
-          stock={stock}
-          onOpenStock={() => setScreen({ name: 'stock' })}
-          onOpenOrder={toOrder}
-          pendingCount={pendingCount(order)}
-          onDessert={(dessertId) => setScreen({ name: 'dessert', dessertId })}
-          onSelect={(menuId) => setScreen({ name: 'options', menuId })}
-        />
+        <div className="home">
+          <OrderScreen
+            order={order}
+            stock={stock}
+            loading={loading}
+            failed={failed}
+            onSubmit={submit}
+            onAnswer={(index, reply) => setOrder(answer(order, index, reply, stock))}
+            onMake={(index) => setScreen({ name: 'orderGuide', index })}
+            onTakeout={(takeout) => setOrder({ ...order, takeout })}
+            onDessert={(index, id) => setOrder(answerDessert(order, index, id))}
+            onTake={(index) => setScreen({ name: 'orderDessert', index })}
+          />
+          <MenuScreen
+            stock={stock}
+            disabled={loading}
+            onOpenStock={() => setScreen({ name: 'stock' })}
+            onDessert={(dessertId) => setScreen({ name: 'dessert', dessertId })}
+            onSelect={(menuId) => setScreen({ name: 'options', menuId })}
+          />
+        </div>
       )
   }
 }

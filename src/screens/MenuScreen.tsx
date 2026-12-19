@@ -11,9 +11,8 @@ import './MenuScreen.css'
 
 type Props = {
   stock: Stock
+  disabled: boolean // 주문을 해석하는 동안에는 누르지 않는다
   onOpenStock: () => void
-  onOpenOrder: () => void
-  pendingCount: number // 아직 완성하지 않은 주문 잔 수
   onSelect: (menuId: MenuId) => void
   onDessert: (id: DessertId) => void
 }
@@ -22,23 +21,21 @@ const t = strings.menu
 const tempOrder: readonly Temperature[] = ['ice', 'hot']
 
 export default function MenuScreen(props: Props) {
-  const { stock, onOpenStock, onOpenOrder, pendingCount, onSelect, onDessert } = props
+  const { stock, disabled, onOpenStock, onSelect, onDessert } = props
   return (
-    <main className="menu">
+    <section className="menu" inert={disabled}>
       <header className="menu__header">
         <h1 className="menu__title">{strings.appTitle}</h1>
         <LowStockLine stock={stock} />
-        <button type="button" className="btn btn--primary" onClick={onOpenOrder}>
-          {pendingCount > 0 ? strings.order.openPending(pendingCount) : strings.order.open}
-        </button>
         <button type="button" className="btn" onClick={onOpenStock}>
           {t.openStock}
         </button>
       </header>
 
-      <div className="menu__groups">
+      {/* 메뉴판: 흰 종이 한 장 */}
+      <div className="menu__groups slip">
         {categoryOrder.map((category) => (
-          <section key={category} className="slip" aria-labelledby={`menu-group-${category}`}>
+          <section key={category} aria-labelledby={`menu-group-${category}`}>
             <h2 className="menu-group__title" id={`menu-group-${category}`}>
               {t.category[category]}
             </h2>
@@ -59,6 +56,7 @@ export default function MenuScreen(props: Props) {
                     <>
                       <span className="menu-card__main">
                         <Cup menuId={menu.id} options={options} lines={orderLines(menu, options)} mini />
+                        <span className="menu-card__text">
                         <span className="menu-card__name">{menuText[menu.id].name}</span>
                         <span className="menu-card__temps">
                           {tempOrder
@@ -70,6 +68,7 @@ export default function MenuScreen(props: Props) {
                                 {offTemps.includes(temp) && <span className="visually-hidden"> {t.tempOff}</span>}
                               </span>
                             ))}
+                        </span>
                         </span>
                       </span>
                       {status !== 'ok' && (
@@ -107,7 +106,7 @@ export default function MenuScreen(props: Props) {
             </ul>
           </section>
         ))}
-        <section className="slip" aria-labelledby="menu-group-dessert">
+        <section aria-labelledby="menu-group-dessert">
           <h2 className="menu-group__title" id="menu-group-dessert">
             {strings.dessert.title}
           </h2>
@@ -142,6 +141,6 @@ export default function MenuScreen(props: Props) {
           </ul>
         </section>
       </div>
-    </main>
+    </section>
   )
 }

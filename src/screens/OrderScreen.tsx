@@ -12,7 +12,6 @@ import { blockedReason, statusOf, substituteReasons } from '../logic/status'
 import { stockNotes } from '../logic/stockNotes'
 import { drinkDetails } from '../logic/summary'
 import { traceText } from '../logic/traceText'
-import LowStockLine from './LowStockLine'
 import PlaceToggle from './PlaceToggle'
 import './OrderScreen.css'
 
@@ -27,25 +26,19 @@ type Props = {
   onTakeout: (takeout: boolean) => void
   onDessert: (index: number, id: DessertId | null) => void
   onTake: (index: number) => void
-  onBack: () => void
 }
 
 const t = strings.order
 const tempOrder: readonly Temperature[] = ['ice', 'hot']
 
 export default function OrderScreen(props: Props) {
-  const { order, stock, loading, failed, onSubmit, onAnswer, onMake, onTakeout, onBack } = props
+  const { order, stock, loading, failed, onSubmit, onAnswer, onMake, onTakeout } = props
   const [text, setText] = useState('')
 
   return (
     <main className="order">
       <header className="order__header">
-        {/* 응답을 기다리는 동안에는 화면을 벗어나지 않는다 */}
-        <button type="button" className="btn" onClick={onBack} disabled={loading}>
-          {t.back}
-        </button>
         <h1 className="order__title">{t.title}</h1>
-        <LowStockLine stock={stock} />
       </header>
 
       <div className="order__body">
@@ -74,9 +67,6 @@ export default function OrderScreen(props: Props) {
           {failed && (
             <div className="order__failed" role="alert">
               <p className="badge badge--danger">{t.error}</p>
-              <button type="button" className="btn" onClick={onBack}>
-                {t.useMenu}
-              </button>
             </div>
           )}
           {callMessage(order) && (

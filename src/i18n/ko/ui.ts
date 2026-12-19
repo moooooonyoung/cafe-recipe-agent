@@ -77,6 +77,8 @@ export const ko = {
     done: '✓ 완료',
     toMenu: '메뉴로 돌아가기',
     toOrder: '주문으로 돌아가기',
+    home: '◀ 처음 화면',
+    brewedTea: '우린 차', // 컵 그림의 층 이름
     complete: '음료 완성 · 재고 차감',
   },
   // 메뉴 선택 화면
@@ -100,16 +102,12 @@ export const ko = {
   } satisfies Record<Memo, string>,
   // 주문 입력 화면
   order: {
-    open: '주문 입력',
-    openPending: (n: number) => `주문 ${n}개 남음`,
     title: '주문 입력',
-    back: '메뉴로 돌아가기',
     label: '손님 주문',
     placeholder: '예: 아아 큰 거 두 잔, 하나는 샷 추가',
     submit: '주문 해석',
     loading: '해석하는 중…',
     error: '주문을 해석하지 못했어요. 다시 시도하거나, 메뉴 버튼으로도 만들 수 있어요.',
-    useMenu: '메뉴 버튼으로 만들기',
     input: (text: string) => `입력: ${text}`,
     askTitle: '손님께 확인해 주세요',
     askTemp: '온도는요?',

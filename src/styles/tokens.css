@@ -12,7 +12,9 @@
 */
 :root {
   /* 바탕과 글자 */
-  /* 바탕은 계산대, surface는 그 위에 놓인 흰 영수증 종이 */
+  /* page는 검은 바탕, surface는 그 위에 놓인 흰 종이, bg는 종이 위의 옅은 음영 */
+  --color-page: #000000;
+  --color-on-page: #ffffff;
   --color-bg: #e9e9e4;
   --color-surface: #ffffff;
   --color-ink: #171715;
@@ -42,7 +44,7 @@
   --color-danger-ink: #9b1c1c;
 
   /* 키보드·마우스로 쓸 때 보이는 포커스 링 */
-  --color-focus: var(--color-ink);
+  --color-focus: #9a9a92; /* 검은 바탕과 흰 종이 양쪽에서 보이는 회색 */
 
   /* 글자 크기(PLAN §6): 본문 최소 18px, 단계 문장 24px 이상, 옵션 요약 32px 이상 */
   --font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;

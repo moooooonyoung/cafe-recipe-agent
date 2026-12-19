@@ -10,7 +10,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--color-bg);
+  background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-family);
   font-size: var(--font-size-body);
@@ -62,11 +62,14 @@ button {
   border: var(--border) solid var(--color-ink);
   border-radius: var(--radius);
   background: var(--color-surface);
+  color: var(--color-ink);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
 }
 
+/* 검은 바탕에서도 윤곽이 보이도록 회색 테두리 */
 .btn--primary {
+  border-color: var(--color-line);
   background: var(--color-ink);
   color: var(--color-surface);
 }

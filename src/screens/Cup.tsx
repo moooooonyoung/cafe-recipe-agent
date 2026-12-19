@@ -4,7 +4,7 @@ import type { IngredientId } from '../data/ingredients'
 import type { MenuId } from '../data/menus'
 import type { Options, Temperature } from '../data/types'
 import { ingredientNames, menuText, strings } from '../i18n'
-import { cupLayers } from './cupLayers'
+import { cupContents, cupLayers } from './cupLayers'
 import './Cup.css'
 
 export type CupLine = { id: IngredientId; use?: IngredientId; out?: boolean }
@@ -16,6 +16,7 @@ const looks: Partial<Record<IngredientId, { color: string; height: number; dark?
   oat_milk: { color: '#eadbb8', height: 3 },
   soy_milk: { color: '#efe3bd', height: 3 },
   water: { color: '#d8edf6', height: 3 },
+  hot_water: { color: '#e8d28a', height: 2 }, // 우린 차
   sparkling_water: { color: '#e3f4f1', height: 3 },
   ice: { color: '#c4def5', height: 2.4 },
   syrup: { color: '#e3b155', height: 1 },
@@ -47,10 +48,11 @@ type Props = {
 export default function Cup({ menuId, options, lines, mini }: Props) {
   const clip = useId()
   const { temp } = options
-  const layers = cupLayers(menuId, options, lines)
+  const layers = cupContents(cupLayers(menuId, options, lines))
+  const name = (id: IngredientId) => (id === 'hot_water' ? strings.guide.brewedTea : ingredientNames[id])
   const top = temp === 'ice' ? TOP + 14 : 74
   const total = layers.reduce((sum, line) => sum + (looks[line.use ?? line.id]?.height ?? 1), 0)
-  const label = `${menuText[menuId].name} ${strings.temp[temp]}: ${layers.map((l) => ingredientNames[l.use ?? l.id]).join(', ')}`
+  const label = `${menuText[menuId].name} ${strings.temp[temp]}: ${layers.map((l) => name(l.use ?? l.id)).join(', ')}`
 
   let bottom = BOTTOM
   const bands = layers.map((line) => {
@@ -84,7 +86,7 @@ export default function Cup({ menuId, options, lines, mini }: Props) {
             {line.out && <rect className="cup__out" x="20" y={y + 3} width="156" height={height - 6} />}
             {!mini && (
               <text className={look.dark ? 'cup__label cup__label--light' : 'cup__label'} x={temp === 'ice' ? 100 : 92} y={y + height / 2}>
-                {ingredientNames[id]}
+                {name(id)}
               </text>
             )}
           </g>

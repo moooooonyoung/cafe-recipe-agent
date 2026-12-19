@@ -14,6 +14,7 @@ export const ingredients = {
   soy_milk: { unit: 'ml' },
   ice: { unit: 'g' },
   water: { unit: 'ml', alwaysAvailable: true },
+  hot_water: { unit: 'ml', alwaysAvailable: true }, // 차를 우리는 물(아이스 티)
   sparkling_water: { unit: 'ml' },
   syrup: { unit: 'pump' },
   vanilla_syrup: { unit: 'pump' },

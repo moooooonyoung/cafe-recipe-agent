@@ -1,0 +1,19 @@
+/* 처음 화면(1280×800): 왼쪽 주문, 오른쪽 메뉴판. 두 칸이 따로 스크롤된다 */
+.home {
+  display: grid;
+  grid-template-columns: minmax(400px, 5fr) minmax(580px, 7fr);
+  height: 100vh;
+  height: 100dvh;
+}
+
+.home > * {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.home > .menu {
+  overflow-y: auto;
+}

@@ -27,7 +27,7 @@
   {"id":"N22","type":"normal","text":"레몬에이드 큰 거 하나랑 자몽에이드 작은 거 하나","expect":{"kind":"order","drinks":[
     {"menuId":"lemon_ade","temp":"ice","size":"large","extraShots":0,"sweetness":"normal","memos":[]},
     {"menuId":"grapefruit_ade","temp":"ice","size":"regular","extraShots":0,"sweetness":"normal","memos":[]}]}},
-  {"id":"N23","type":"normal","text":"캐모마일 라지 하나","expect":{"kind":"order","drinks":[{"menuId":"chamomile_tea","temp":"hot","size":"large","extraShots":0,"sweetness":"none","memos":[]}]}},
+  {"id":"N23","type":"normal","text":"캐모마일 라지 하나","expect":{"kind":"ask","drinks":[{"menuId":"chamomile_tea","size":"large","extraShots":0,"sweetness":"none","memos":[]}]}},
   {"id":"N24","type":"normal","text":"아아 레귤러 두 잔이랑 뜨아 레귤러 한 잔이요","expect":{"kind":"order","drinks":[
     {"menuId":"americano","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]},
     {"menuId":"americano","temp":"ice","size":"regular","extraShots":0,"sweetness":"none","memos":[]},

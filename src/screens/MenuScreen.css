@@ -1,15 +1,11 @@
-.menu {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: var(--space-5) var(--page-pad) var(--space-6);
-}
-
+/* 처음 화면의 오른쪽 칸. 제목 줄은 검은 바탕, 메뉴판은 흰 종이 한 장 */
 .menu__header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
+  gap: var(--space-2) var(--space-4);
+  color: var(--color-on-page);
 }
 
 .menu__title {
@@ -19,46 +15,47 @@
   line-height: var(--line-height-tight);
 }
 
-/* 카테고리를 나란히 세로 열로 둔다: 가로 태블릿에서 3열이라 스크롤 없이 한눈에 보인다 */
 .menu__groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  align-items: start;
-  gap: var(--space-5);
-  margin-top: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
 }
 
 .menu-group__title {
-  margin: 0 0 var(--space-3);
-  padding-bottom: var(--space-2);
-  border-bottom: 3px solid var(--color-ink);
-  font-size: var(--font-size-card);
-  line-height: var(--line-height-tight);
+  margin: 0 0 var(--space-2);
+  border-bottom: var(--border) dashed var(--color-ink);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 
+/* POS 버튼처럼 3열 */
 .menu-group__list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.menu-group__list li + li {
-  border-top: var(--border) dashed var(--color-line);
+.menu-group__list li {
+  display: flex;
 }
 
 /* 정상·대체 필요 카드는 버튼(누르면 옵션 화면), 제조 불가 카드는 div(누를 수 없다) */
 .menu-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: 72px;
   justify-content: center;
-  padding: var(--space-2) 0;
-  border: 0;
-  background: transparent;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 76px;
+  padding: var(--space-2);
+  border: var(--border) solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-surface);
   text-align: left;
 }
 
@@ -68,30 +65,51 @@ button.menu-card:active {
 
 @media (hover: hover) {
   button.menu-card:hover {
+    border-color: var(--color-ink);
     background: var(--color-bg);
   }
 }
 
 .menu-card__main {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-2);
 }
 
+.menu-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* 이름은 한 줄로 */
 .menu-card__name {
-  flex: 1;
-  font-size: var(--font-size-card);
+  font-size: 1.25rem;
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
+  white-space: nowrap;
 }
 
 .menu-card__temps {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
-/* 대체 필요는 노란 배지(이유가 적혀 있다)가 알린다 */
+.menu-card__temps .temp {
+  min-height: 26px;
+  padding: 0 6px;
+  font-size: 0.8125rem;
+}
+
+.menu-card .cup--mini {
+  width: 30px;
+}
+
+.menu-card .badge {
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.9375rem;
+}
 
 /* 제조 불가: 빨간 배지, 이름·그림·온도는 흐리게. 배지는 흐리게 하지 않아 사유가 잘 읽힌다 */
 .menu-card--blocked {

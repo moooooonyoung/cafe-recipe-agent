@@ -30,6 +30,7 @@ type Props = {
   // 주문에서 열었으면 '주문으로', 메뉴에서 열었으면 '옵션 바꾸기'
   fromOrder?: boolean
   onBack: () => void
+  onHome: () => void // 처음 화면으로
   onExit?: () => void // 메뉴에서 열었을 때: 제조 불가면 바로 메뉴로
   onOfferHot?: () => void // 얼음이 없어 못 만들지만 HOT은 될 때: 손님이 좋다고 하면 누른다
   onComplete: (lines: ResolvedLine[]) => void
@@ -55,6 +56,10 @@ export default function GuideScreen(props: Props) {
   return (
     <main className="guide">
       {/* 맨 위 옵션 요약: 크게 보여주고, 누르면 옵션 화면으로 돌아가 바꾼다 */}
+      <div className="guide__top">
+      <button type="button" className="btn guide__home" onClick={props.onHome}>
+        {t.home}
+      </button>
       <button type="button" className="guide__bar" onClick={onBack}>
         <span className="guide__name">{menuText[menuId].name}</span>
         <span className="guide__summary">
@@ -73,6 +78,7 @@ export default function GuideScreen(props: Props) {
         </span>
         <span className="guide__edit">{editLabel}</span>
       </button>
+      </div>
 
       {stage === 'suggest' && pending?.candidate && (
         <SuggestBanner

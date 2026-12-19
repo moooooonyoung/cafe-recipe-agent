@@ -7,6 +7,7 @@ export const ingredientNames: Record<IngredientId, string> = {
   soy_milk: '두유',
   ice: '얼음',
   water: '물',
+  hot_water: '뜨거운 물',
   sparkling_water: '탄산수',
   syrup: '시럽',
   vanilla_syrup: '바닐라 시럽',

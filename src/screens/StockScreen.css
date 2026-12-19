@@ -5,6 +5,7 @@
 }
 
 .stock__header {
+  color: var(--color-on-page);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -23,19 +24,17 @@
 
 .stock__hint {
   margin: var(--space-1) 0 0;
-  color: var(--color-ink-muted);
 }
 
 .stock__summary {
   margin: 0;
   font-size: var(--font-size-card);
   font-weight: var(--font-weight-bold);
-  color: var(--color-ink-muted);
 }
 
-/* 빨강은 경고에만: 품절이 하나라도 있을 때만 쓴다 */
+/* 빨강은 경고에만: 품절이 하나라도 있을 때만 쓴다(검은 바탕이라 밝은 빨강) */
 .stock__summary--warn {
-  color: var(--color-danger-ink);
+  color: #ff8a80;
 }
 
 .stock__reset {

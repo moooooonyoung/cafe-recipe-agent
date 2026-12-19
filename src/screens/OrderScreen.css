@@ -5,6 +5,7 @@
 }
 
 .order__header {
+  color: var(--color-on-page);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -18,20 +19,33 @@
   line-height: var(--line-height-tight);
 }
 
-/* 왼쪽: 입력과 주문, 오른쪽: 작은 작업 기록 패널 */
+/* 처음 화면의 왼쪽 칸: 위는 입력과 주문표(스크롤), 아래는 늘 보이는 작업 기록 */
+.home > .order {
+  display: flex;
+  flex-direction: column;
+}
+
 .order__body {
-  display: grid;
-  grid-template-columns: 1fr minmax(300px, 380px);
-  align-items: start;
-  gap: var(--space-5);
-  margin-top: var(--space-4);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  margin-top: var(--space-3);
 }
 
 .order__main {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* 세로로 쌓은 칸이 줄어들지 않고 스크롤되게 한다 */
+.order__main > * {
+  flex: none;
 }
 
 .order__form {
@@ -200,19 +214,20 @@
   border-radius: 8px;
 }
 
-/* 작업 기록: 주문표와 확실히 구분되는 검은 패널. 화면을 내려도 따라온다 */
+/* 작업 기록: 흰 종이(주문표)와 확실히 구분되는 어두운 패널 */
 .trace {
-  position: sticky;
-  top: var(--space-4);
-  padding: var(--space-4);
+  flex: none;
+  max-height: 34%;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border) solid var(--color-line);
   border-radius: var(--radius);
-  background: var(--color-ink);
-  color: var(--color-surface);
+  background: #20201e;
+  color: var(--color-on-page);
 }
 
 .trace .order__heading {
-  color: var(--color-surface);
-  font-size: var(--font-size-card);
+  color: var(--color-on-page);
 }
 
 .trace__empty {

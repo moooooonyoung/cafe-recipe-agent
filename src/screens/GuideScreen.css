@@ -259,26 +259,17 @@
 .guide__done {
   position: sticky;
   bottom: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-5);
-  margin-top: var(--space-3);
-  padding: var(--space-4) 0 var(--space-1);
-  border-top: 3px solid var(--color-ink);
-  background: var(--color-surface);
+  padding-top: var(--space-3);
+  background: var(--color-page); /* 단계가 길어 스크롤될 때 버튼 뒤로 비치지 않게 */
 }
 
-.guide__done-title {
-  margin: 0;
-  font-size: var(--font-size-summary);
-  font-weight: var(--font-weight-bold);
-}
-
+/* 단계 카드와 같은 폭·모서리의 버튼 하나 */
 .btn.guide__finish {
-  flex: 1;
+  width: 100%;
   min-height: 80px;
-  font-size: var(--font-size-card);
+  border-width: 4px;
+  border-radius: var(--radius);
+  font-size: var(--font-size-summary);
 }
 
 /* 제조 불가 */

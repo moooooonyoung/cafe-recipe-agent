@@ -74,12 +74,11 @@ export const ko = {
       cancelled: '대체 후보를 모두 취소했어요',
       unavailable: '대체할 수 있는 재료가 없어요',
     },
-    done: '✓ 완료',
     toMenu: '메뉴로 돌아가기',
     toOrder: '주문으로 돌아가기',
     back: '◀ 뒤로',
     brewedTea: '우린 차', // 컵 그림의 층 이름
-    complete: '음료 완성 · 재고 차감',
+    complete: '음료 완료',
   },
   // 메뉴 선택 화면
   menu: {

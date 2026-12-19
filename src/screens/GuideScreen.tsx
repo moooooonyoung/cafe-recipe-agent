@@ -158,9 +158,8 @@ export default function GuideScreen(props: Props) {
               </ol>
 
               {finished && (
-                <div className="guide__done" role="status">
-                  <p className="guide__done-title">{t.done}</p>
-                  <button type="button" className="btn btn--primary guide__finish" onClick={() => props.onComplete(lines)}>
+                <div className="guide__done">
+                  <button type="button" className="btn guide__finish" onClick={() => props.onComplete(lines)}>
                     {t.complete}
                   </button>
                 </div>

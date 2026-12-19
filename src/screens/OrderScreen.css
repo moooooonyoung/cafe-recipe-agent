@@ -254,7 +254,11 @@
 
 /* 10잔이 1280×800에 들어오도록 입력 문장과 위아래 여백을 줄인다 */
 .order__slip.order__slip--dense {
-  padding-block: var(--space-1);
+  padding-block: 2px;
+}
+
+.home > .order .order__main {
+  gap: var(--space-1);
 }
 
 .order__slip--dense .order__said {

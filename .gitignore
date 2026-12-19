@@ -1,5 +1,8 @@
 node_modules
 dist
+# 빌드 결과(함수 번들). api/agent.js는 예전 번들 위치다.
+server-build/
+api/agent.js
 .env
 .env.*
 !.env.example

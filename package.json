@@ -9,9 +9,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:api": "esbuild src/agent/handler.ts --bundle --platform=node --format=esm --target=node24 --packages=external --charset=utf8 --outfile=api/agent.js",
+    "build:api": "esbuild src/agent/handler.ts --bundle --platform=node --format=esm --target=node24 --packages=external --charset=utf8 --outfile=server-build/agent.js",
+    "vercel-build": "npm run build && npm run build:api",
     "eval": "npm run build:api && esbuild eval/run.ts --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.cache/eval.mjs && node --env-file=.env.local node_modules/.cache/eval.mjs",
-    "check": "tsc --noEmit && vitest run && vite build && node scripts/check-dist.mjs && npm run build:api"
+    "check": "tsc --noEmit && vitest run && vite build && node scripts/check-dist.mjs && npm run build:api && node scripts/check-api.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",

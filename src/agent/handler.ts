@@ -1,5 +1,5 @@
-// /api/agent 핸들러의 원본(HTTP만). `npm run build:api`가 이 파일을 api/agent.js 하나로 번들한다.
-// (Vercel은 확장자 없는 import를 Node ESM으로 불러오지 못해서 번들이 필요하다.)
+// /api/agent 핸들러의 원본(HTTP만). `npm run build:api`가 이 파일을 server-build/agent.js 하나로 번들하고,
+// api/agent.mjs가 그것을 불러온다. (Vercel의 Node ESM은 확장자 없는 import를 불러오지 못해서 번들이 필요하다.)
 // GET: 배포 확인용 상태. POST {text, stock, hasOrder}: 주문 해석.
 import { parseStock } from '../logic/stockStorage'
 import { createGemini, geminiEnv } from './gemini'

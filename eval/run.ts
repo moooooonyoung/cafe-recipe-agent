@@ -21,7 +21,7 @@ const cases = JSON.parse(readFileSync(`eval/${set}.json`, 'utf8')) as Case[]
 
 // 모델이나 에이전트 코드(프롬프트, 검증, 데이터)가 바뀌면 새 파일에 처음부터 기록한다
 const { model = 'unknown' } = geminiEnv()
-const version = createHash('sha256').update(readFileSync('api/agent.js')).digest('hex').slice(0, 8)
+const version = createHash('sha256').update(readFileSync('server-build/agent.js')).digest('hex').slice(0, 8)
 const file = `eval/results/${set === 'orders' ? '' : `${set}-`}${model}-${version}.jsonl`
 
 const runs = new Map<string, Run>()

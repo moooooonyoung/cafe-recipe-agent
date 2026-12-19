@@ -29,7 +29,7 @@ Project 1(규칙 기반 레시피 가이드)에 자연어 주문 입력을 붙�
 
 - 서버는 상태가 없다. 재고는 요청마다 브라우저가 보내고, 차감은 브라우저가 한다.
 - 폴더: `src/agent/`(`handler.ts`는 HTTP만. 그 밖에 루프, 도구 선언·실행, 검증, 프롬프트. 서버 전용), `src/logic/`(순수 함수).
-- `api/agent.js`는 `handler.ts`를 esbuild로 번들한 **생성 파일이고 커밋한다**(Vercel의 Node ESM이 확장자 없는 import를 불러오지 못하고, 빌드 중에 만든 `api/` 파일은 함수로 인식된다는 보장이 없음). `npm run check`가 다시 만들고, CI는 커밋본과 다르면 실패한다.
+- 함수는 `handler.ts`를 esbuild로 번들해 `server-build/agent.js`로 만들고, 커밋한 `api/agent.mjs`가 그것을 불러온다(Vercel의 Node ESM이 확장자 없는 import를 불러오지 못함). **빌드 결과는 커밋하지 않는다**(과제 규칙, 12/19 변경). Vercel은 `vercel-build` 스크립트로 만들고(공식 문서의 빌드 중 파일 생성 방식), `npm run check`는 함수를 만들어 불러 보기까지 한다.
 - 에이전트 루프는 모델 호출 함수를 인자로 받는다. 테스트는 가짜 모델을 넣어서 `npm run check`가 API를 호출하지 않는다.
 - 로컬 개발은 `vite.config.ts`의 작은 미들웨어가 `/api/agent`를 같은 핸들러로 연결하고 `.env.local`을 읽는다(Vercel CLI 불필요).
 

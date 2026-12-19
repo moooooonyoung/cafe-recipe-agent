@@ -1073,8 +1073,12 @@ function finish(call, input, trace) {
   if (drinks.every(isComplete) && !offering && known) {
     return { kind: "order", drinks: drinks.filter(isComplete), ...notice };
   }
-  if (!drinks.every(isComplete) || !known) {
-    trace.push(call.name === "ask_staff" ? { tool: "ask_staff" } : { tool: "check", result: "ask" });
+  const missing = [];
+  if (drinks.some((d) => d.temp === void 0)) missing.push("temp");
+  if (drinks.some((d) => d.size === void 0)) missing.push("size");
+  if (!known) missing.push("dessert");
+  if (missing.length > 0) {
+    trace.push(call.name === "ask_staff" ? { tool: "ask_staff", missing } : { tool: "check", result: "ask", missing });
   }
   if (offering) trace.push({ tool: "check", result: "offer_hot" });
   checkWhileAsking(drinks, input.stock, trace);

@@ -9,6 +9,7 @@ import {
   type AgentOutcome,
   type AgentResult,
   type DraftDrink,
+  type MissingItem,
   type RejectReason,
   type TraceStep,
 } from '../logic/order'
@@ -98,8 +99,12 @@ function finish(call: ModelCall, input: AgentInput, trace: TraceStep[]): AgentOu
   }
 
   // 작업 기록에는 실제로 되물을 때만 남긴다(모델이 ask_staff를 불렀어도 빠진 것이 없으면 적지 않는다)
-  if (!drinks.every(isComplete) || !known) {
-    trace.push(call.name === 'ask_staff' ? { tool: 'ask_staff' } : { tool: 'check', result: 'ask' })
+  const missing: MissingItem[] = []
+  if (drinks.some((d) => d.temp === undefined)) missing.push('temp')
+  if (drinks.some((d) => d.size === undefined)) missing.push('size')
+  if (!known) missing.push('dessert')
+  if (missing.length > 0) {
+    trace.push(call.name === 'ask_staff' ? { tool: 'ask_staff', missing } : { tool: 'check', result: 'ask', missing })
   }
   if (offering) trace.push({ tool: 'check', result: 'offer_hot' })
   checkWhileAsking(drinks, input.stock, trace)

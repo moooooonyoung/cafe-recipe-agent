@@ -78,7 +78,7 @@ describe('되묻기', () => {
     expect(result.kind).toBe('ask')
     expect(result).toMatchObject({ drinks: [{ temp: 'ice' }] })
     expect(result).not.toHaveProperty('drinks.0.size')
-    expect(result.trace).toEqual([{ tool: 'check', result: 'ask' }])
+    expect(result.trace).toEqual([{ tool: 'check', result: 'ask', missing: ['size'] }])
   })
 
   it('모델이 ask_staff를 부르면 도구 호출로 기록한다', async () => {
@@ -86,7 +86,7 @@ describe('되묻기', () => {
     const result = await run('라떼 하나 오트로요', [[call('ask_staff', { drinks })]])
 
     expect(result.kind).toBe('ask')
-    expect(result.trace).toEqual([{ tool: 'ask_staff' }])
+    expect(result.trace).toEqual([{ tool: 'ask_staff', missing: ['temp', 'size'] }])
   })
 
   it('한 가지 온도만 파는 메뉴는 온도를 묻지 않는다', async () => {

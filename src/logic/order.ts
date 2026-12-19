@@ -49,14 +49,18 @@ export type OrderExtras = {
 }
 
 // 에이전트 작업 기록 한 줄. 'check'는 모델이 부른 도구가 아니라 코드의 안전장치가 내린 판단이다.
+// 되물어야 하는 항목
+export type MissingItem = 'temp' | 'size' | 'dessert'
+
 export type TraceStep =
   | { tool: 'search_menu'; menuIds: MenuId[] }
   | { tool: 'check_stock'; menuId: MenuId; status: Status; soldOut: IngredientId[]; servings?: number }
   | { tool: 'find_substitute'; ingredient: IngredientId; substitute?: IngredientId }
-  | { tool: 'ask_staff' }
+  | { tool: 'ask_staff'; missing: MissingItem[] }
   | { tool: 'complete_order' }
   | { tool: 'flag_low_stock'; ingredients: IngredientId[] }
-  | { tool: 'check'; result: 'ask' | 'offer_hot' | 'reject' }
+  | { tool: 'check'; result: 'ask'; missing: MissingItem[] }
+  | { tool: 'check'; result: 'offer_hot' | 'reject' }
 
 export type AgentOutcome =
   | ({ kind: 'order'; drinks: DrinkOrder[] } & OrderExtras)

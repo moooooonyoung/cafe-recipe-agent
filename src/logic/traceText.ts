@@ -1,11 +1,13 @@
 // 작업 기록 한 줄의 문장. 도구 결과(id, 상태, 잔 수)와 i18n 문구로만 만든다. 모델이 쓴 문장은 없다.
 import type { IngredientId } from '../data/ingredients'
 import { ingredientNames, menuText, strings } from '../i18n'
-import type { TraceStep } from './order'
+import type { MissingItem, TraceStep } from './order'
 
 const t = strings.trace
 
 const names = (ids: readonly IngredientId[]) => ids.map((id) => ingredientNames[id]).join(', ')
+
+const asking = (missing: readonly MissingItem[]) => t.asking(missing.map((item) => t.missing[item]).join('·'))
 
 export function traceText(step: TraceStep): { name: string; text: string } {
   switch (step.tool) {
@@ -26,12 +28,12 @@ export function traceText(step: TraceStep): { name: string; text: string } {
       return { name: step.tool, text: `${ingredientNames[step.ingredient]} → ${to}` }
     }
     case 'ask_staff':
-      return { name: step.tool, text: t.askStaff }
+      return { name: step.tool, text: asking(step.missing) }
     case 'complete_order':
       return { name: step.tool, text: t.completeOrder }
     case 'flag_low_stock':
       return { name: step.tool, text: step.ingredients.length > 0 ? t.low(names(step.ingredients)) : t.noLow }
     case 'check':
-      return { name: t.check, text: t.checkResult[step.result] }
+      return { name: t.check, text: step.result === 'ask' ? asking(step.missing) : t.checkResult[step.result] }
   }
 }

@@ -193,6 +193,8 @@ export const ko = {
     reset: '초기화',
     resetAsk: '기본 재고로 되돌릴까요?',
     resetCancel: '취소',
+    numberReset: '주문번호 초기화',
+    numberResetAsk: '다음 주문을 1번부터 시작할까요?',
   },
   // 메뉴 카드 배지와 옵션 선택지에 붙는 짧은 사유
   reason: {

@@ -30,7 +30,7 @@ type Screen =
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'menu' })
   const { stock, set, reset, replace } = useStock()
-  const { order, setOrder, submit, loading, failed } = useOrder(stock, replace)
+  const { order, setOrder, submit, loading, failed, resetNumber, numberUsed } = useOrder(stock, replace)
   // 메뉴 버튼으로 만드는 음료의 매장/포장. 메뉴로 돌아가면 매장으로 되돌린다.
   const [menuTakeout, setMenuTakeout] = useState(false)
   const toMenu = () => {
@@ -57,7 +57,16 @@ export default function App() {
 
   switch (screen.name) {
     case 'stock':
-      return <StockScreen stock={stock} onChange={set} onReset={reset} onBack={toMenu} />
+      return (
+        <StockScreen
+          stock={stock}
+          onChange={set}
+          onReset={reset}
+          numberUsed={numberUsed}
+          onResetNumber={resetNumber}
+          onBack={toMenu}
+        />
+      )
     case 'orderGuide': {
       const { drink, decisions } = order.items[screen.index]
       const offerHot = markOfferHot([drink], stock)[0].offerHot

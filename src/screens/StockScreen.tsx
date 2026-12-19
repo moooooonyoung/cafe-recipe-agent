@@ -11,6 +11,8 @@ type Props = {
   stock: Stock
   onChange: (id: IngredientId, servings: number) => void
   onReset: () => void
+  numberUsed: boolean // 오늘 붙인 주문번호가 있다
+  onResetNumber: () => void
   onBack: () => void
 }
 
@@ -19,9 +21,10 @@ const items = stockListIds()
 
 const t = strings.stock
 
-export default function StockScreen({ stock, onChange, onReset, onBack }: Props) {
+export default function StockScreen({ stock, onChange, onReset, numberUsed, onResetNumber, onBack }: Props) {
   // 초기화는 실수로 누르기 쉬워서 한 번 더 묻는다
   const [asking, setAsking] = useState(false)
+  const [askingNumber, setAskingNumber] = useState(false)
 
   const low = new Set(lowStock(stock))
   const soldOutCount = items.filter((id) => stock[id] === 0).length
@@ -43,6 +46,31 @@ export default function StockScreen({ stock, onChange, onReset, onBack }: Props)
         <p className={soldOutCount > 0 ? 'stock__summary stock__summary--warn' : 'stock__summary'} aria-live="polite">
           {t.summary(soldOutCount, lowCount)}
         </p>
+
+        <div className="stock__reset">
+          {askingNumber ? (
+            <>
+              <span className="stock__ask">{t.numberResetAsk}</span>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => {
+                  onResetNumber()
+                  setAskingNumber(false)
+                }}
+              >
+                {t.numberReset}
+              </button>
+              <button type="button" className="btn" onClick={() => setAskingNumber(false)}>
+                {t.resetCancel}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="btn" disabled={!numberUsed} onClick={() => setAskingNumber(true)}>
+              {t.numberReset}
+            </button>
+          )}
+        </div>
 
         <div className="stock__reset">
           {asking && !isDefault ? (

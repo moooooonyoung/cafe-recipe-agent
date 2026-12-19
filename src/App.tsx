@@ -21,7 +21,7 @@ import { useStock } from './useStock'
 type Screen =
   | { name: 'menu' }
   | { name: 'stock' }
-  | { name: 'options'; menuId: MenuId }
+  | { name: 'options'; menuId: MenuId; options?: Options } // options: 가이드에서 돌아올 때
   | { name: 'guide'; menuId: MenuId; options: Options; decisions: Decisions }
   | { name: 'orderGuide'; index: number }
   | { name: 'dessert'; dessertId: DessertId }
@@ -75,7 +75,6 @@ export default function App() {
           onDecisions={(next) => updateItem(screen.index, { decisions: next })}
           fromOrder
           onBack={toOrder}
-          onHome={toMenu}
           onComplete={(lines) => {
             deduct(lines)
             updateItem(screen.index, { done: true })
@@ -125,6 +124,7 @@ export default function App() {
       return (
         <OptionsScreen
           menuId={screen.menuId}
+          initial={screen.options}
           stock={stock}
           takeout={menuTakeout}
           onTakeout={setMenuTakeout}
@@ -141,9 +141,9 @@ export default function App() {
           stock={stock}
           decisions={screen.decisions}
           onDecisions={(decisions) => setScreen({ ...screen, decisions })}
-          onBack={() => setScreen({ name: 'options', menuId: screen.menuId })}
+          // 옵션 화면으로 돌아갈 때는 고른 옵션을 그대로 둔다
+          onBack={() => setScreen({ name: 'options', menuId: screen.menuId, options: screen.options })}
           onExit={toMenu}
-          onHome={toMenu}
           onComplete={(lines) => {
             deduct(lines)
             toMenu()

@@ -77,7 +77,7 @@ export const ko = {
     done: '✓ 완료',
     toMenu: '메뉴로 돌아가기',
     toOrder: '주문으로 돌아가기',
-    home: '◀ 처음 화면',
+    back: '◀ 뒤로',
     brewedTea: '우린 차', // 컵 그림의 층 이름
     complete: '음료 완성 · 재고 차감',
   },

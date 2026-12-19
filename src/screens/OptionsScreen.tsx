@@ -9,6 +9,7 @@ import PlaceToggle from './PlaceToggle'
 
 type Props = {
   menuId: MenuId
+  initial?: Options // 가이드에서 돌아왔으면 골랐던 옵션
   stock: Stock
   takeout: boolean
   onTakeout: (takeout: boolean) => void
@@ -18,14 +19,14 @@ type Props = {
 
 const t = strings.options
 
-export default function OptionsScreen({ menuId, stock, takeout, onTakeout, onBack, onStart }: Props) {
+export default function OptionsScreen({ menuId, initial, stock,takeout, onTakeout, onBack, onStart }: Props) {
   const menu = getMenu(menuId)
   // 기본값이 미리 선택된다. 재고 때문에 막혀 있으면 만들 수 있는 옵션으로 바꿔서 시작한다.
-  const [options, setOptions] = useState<Options>(() => initialOptions(menu, stock))
+  const [options, setOptions] = useState<Options>(() => initial ?? initialOptions(menu, stock))
   // 선택할 때마다 선택지를 다시 계산해서, 만들 수 없게 되는 선택지는 막고 사유를 보여준다
   const choices = optionChoices(menu, options, stock)
   // 안내는 화면을 열 때 한 번만 정한다(자동 전환했다는 사실). 대체 필요는 지금 선택 기준으로 다시 계산한다.
-  const [notice] = useState(() => switchedNotice(menu, stock))
+  const [notice] = useState(() => (initial ? undefined : switchedNotice(menu, stock)))
   const substitutes = neededSubstitutes(menu, options, stock)
 
   const set = <K extends keyof Options>(key: K) => (value: Options[K]) => setOptions({ ...options, [key]: value })

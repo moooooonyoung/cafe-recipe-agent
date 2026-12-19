@@ -233,7 +233,7 @@
   border-radius: 8px;
 }
 
-/* 왼쪽 칸의 버튼은 낮춰서 세로 자리를 아낀다(터치 영역 44px 이상) */
+/* 주문 칸의 버튼은 낮춰서 세로 자리를 아낀다(터치 영역 44px 이상) */
 .home > .order .btn {
   min-height: 48px;
   padding: 0 var(--space-3);

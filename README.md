@@ -95,7 +95,7 @@ Claude가 만든 평가 문장 50개를 제 근무 경험으로 검토해서 정
 
 **2. Vercel에서 폴더 import 실패**
 
-로컬에서는 되던 코드가 Vercel에서 ERR_UNSUPPORTED_DIR_IMPORT로 실패했습니다. 처음 보는 오류라 당황했는데, Claude에게 물어보니 서버가 폴더 import를 읽지 못한다는 걸 천천히 이해하기 쉽게 알려줘서 잘 고칠 수 있었습니다. 함수를 파일 하나로 번들해 커밋하고, CI가 번들과 원본이 같은지 검사하게 했습니다.
+로컬에서는 되던 코드가 Vercel에서 ERR_UNSUPPORTED_DIR_IMPORT로 실패했습니다. 처음 보는 오류라 당황했는데, Claude에게 물어보니 서버가 폴더 import를 읽지 못한다는 걸 천천히 이해하기 쉽게 알려줘서 잘 고칠 수 있었습니다. 함수를 파일 하나로 번들해 해결했고, 번들은 커밋하지 않고 Vercel이 빌드할 때 만들게 했습니다.
 
 ![Vercel 로그의 import 오류](docs/images/p2/03-vercel-error.png)
 

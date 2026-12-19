@@ -19,7 +19,7 @@ type Props = {
 
 const t = strings.options
 
-export default function OptionsScreen({ menuId, initial, stock,takeout, onTakeout, onBack, onStart }: Props) {
+export default function OptionsScreen({ menuId, initial, stock, takeout, onTakeout, onBack, onStart }: Props) {
   const menu = getMenu(menuId)
   // 기본값이 미리 선택된다. 재고 때문에 막혀 있으면 만들 수 있는 옵션으로 바꿔서 시작한다.
   const [options, setOptions] = useState<Options>(() => initial ?? initialOptions(menu, stock))

@@ -60,7 +60,7 @@
   border: var(--border) solid var(--color-ink);
   border-radius: var(--radius);
   font: inherit;
-  font-size: var(--font-size-card);
+  font-size: var(--font-size-body);
 }
 
 .order__failed {
@@ -100,7 +100,7 @@
   white-space: nowrap;
 }
 
-/* 입력 문장은 두 줄까지 */
+/* 입력 문장은 세 줄까지 */
 .order__said {
   display: -webkit-box;
   flex: 1;
@@ -111,7 +111,7 @@
   line-height: var(--line-height-tight);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
 
 .order__head .order__place {

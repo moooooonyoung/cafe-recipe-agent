@@ -53,7 +53,7 @@ Project 2: staff type an order in natural language and a Gemini agent picks tool
 
 ## UI rules
 
-- Touch targets at least 48px (prefer 56px). Landscape tablet is primary; portrait and phone are out of scope.
+- Touch targets at least 48px (prefer 56px). Exception (owner decision): 44px in the order slip when it has 4+ rows, so 10 drinks fit on one screen. Landscape tablet is primary; portrait and phone are out of scope.
 - Ice is blue with the text `ICE ❄️`; hot is orange with `HOT 🔥`. Never rely on color alone.
 - Red is reserved for warnings (품절 / 제조 불가). Yellow is for the 대체 필요 badge.
 - The guide screen shows a large option summary at the top, ingredients on the left, steps on the right. Tapping a step toggles its checkmark, and tapping again undoes it. Substituted ingredients get a visible badge.

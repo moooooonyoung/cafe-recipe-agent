@@ -34,11 +34,14 @@ const tempOrder: readonly Temperature[] = ['ice', 'hot']
 export default function OrderScreen(props: Props) {
   const { order, stock, loading, failed, onSubmit, onAnswer, onMake, onTakeout } = props
   const [text, setText] = useState('')
+  const rows = order.drafts.length + order.items.length + order.desserts.length
+  const hasNumber = order.number > 0 && rows > 0
 
   return (
     <main className="order">
       <header className="order__header">
-        <h1 className="order__title">{t.title}</h1>
+        {/* 세로 자리를 아끼려고 제목은 낭독기에만 */}
+        <h1 className="visually-hidden">{t.title}</h1>
       </header>
 
       <div className="order__body">
@@ -77,11 +80,13 @@ export default function OrderScreen(props: Props) {
 
           {/* 주문표: 영수증처럼 번호를 크게, 음료는 한 줄씩 */}
           {(order.input || order.notice || order.drafts.length + order.items.length + order.desserts.length > 0) && (
-          <article className="slip order__slip">
-          {order.number > 0 && (order.drafts.length > 0 || order.items.length > 0 || order.desserts.length > 0) && (
-            <p className="order__number">{t.number(order.number)}</p>
-          )}
-          {order.input && <p className="order__said">{t.input(order.input)}</p>}
+          <article className={`slip order__slip${rows >= 4 ? ' order__slip--dense' : ''}`}>
+          {/* 주문번호, 입력 문장, 매장/포장은 한 줄 */}
+          <div className="order__head">
+            {hasNumber && <p className="order__number">{t.number(order.number)}</p>}
+            {order.input && <p className="order__said">{t.input(order.input)}</p>}
+            {rows > 0 && <PlaceToggle takeout={order.takeout} onChange={onTakeout} />}
+          </div>
           {order.notice && <Notice notice={order.notice} />}
           {/* 안 되는 잔만 알리고 나머지는 아래에 진행한다 */}
           {order.rejected.map(({ menuId, reason }, i) => (
@@ -94,11 +99,6 @@ export default function OrderScreen(props: Props) {
               {t.skipped[request]}
             </p>
           ))}
-
-          {/* 주문마다 매장/포장 */}
-          {(order.drafts.length > 0 || order.items.length > 0 || order.desserts.length > 0) && (
-            <PlaceToggle takeout={order.takeout} onChange={onTakeout} />
-          )}
 
           {order.drafts.length > 0 && <Questions drafts={order.drafts} stock={stock} onAnswer={onAnswer} />}
           {order.items.length > 0 && <DrinkList order={order} stock={stock} disabled={loading} onMake={onMake} />}
@@ -153,7 +153,7 @@ function Questions({ drafts, stock, onAnswer }: { drafts: DraftDrink[]; stock: S
                 </Question>
               )}
               {!drink.temp && !drink.confirmTemp && (
-                <Question label={t.askTemp}>
+                <Question label={t.askTemp} plain>
                   {tempOrder
                     .filter((temp) => menu.temps.includes(temp))
                     .map((temp) => (
@@ -164,7 +164,7 @@ function Questions({ drafts, stock, onAnswer }: { drafts: DraftDrink[]; stock: S
                 </Question>
               )}
               {!drink.size && (
-                <Question label={t.askSize}>
+                <Question label={t.askSize} plain>
                   {(['regular', 'large'] as const).map((size) => (
                     <button key={size} type="button" className="btn" onClick={() => onAnswer(index, { size })}>
                       {strings.size[size]}
@@ -216,10 +216,11 @@ function DrinkName({ drink, takeout }: { drink: DraftDrink; takeout?: boolean })
   )
 }
 
-function Question({ label, children }: { label: string; children: React.ReactNode }) {
+// plain: 버튼만 봐도 뜻이 통하는 질문(온도·사이즈). 주문이 많으면 질문 글자를 숨긴다
+function Question({ label, plain, children }: { label: string; plain?: boolean; children: React.ReactNode }) {
   return (
     <div className="drink__question">
-      <span className="drink__ask">{label}</span>
+      <span className={plain ? 'drink__ask drink__ask--plain' : 'drink__ask'}>{label}</span>
       {children}
     </div>
   )

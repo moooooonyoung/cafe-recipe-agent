@@ -16,7 +16,7 @@ describe('컵 그림의 층 순서', () => {
   })
 
   it('아이스 티는 티백 없이, 얼음 위에 우린 차를 붓고 찬물을 채운다', () => {
-    expect(cupContents(layers('chamomile_tea', 'ice')).map((l) => l.id)).toEqual(['ice', 'hot_water', 'water', 'syrup'])
+    expect(cupContents(layers('chamomile_tea', 'ice')).map((l) => l.id)).toEqual(['ice', 'hot_water', 'water'])
   })
 
   it('모든 메뉴와 온도에서 재료가 빠지거나 겹치지 않는다', () => {

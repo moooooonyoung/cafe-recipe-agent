@@ -23,6 +23,16 @@
   padding: var(--space-3) var(--space-4);
 }
 
+/* 메뉴판은 절취선 없이 네 모서리가 둥근 종이 */
+.menu__groups.slip {
+  margin-bottom: 0;
+  border-radius: var(--radius);
+}
+
+.menu__groups.slip::after {
+  content: none;
+}
+
 .menu-group__title {
   margin: 0 0 var(--space-2);
   border-bottom: var(--border) dashed var(--color-ink);

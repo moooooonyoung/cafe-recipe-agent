@@ -29,7 +29,7 @@ export default function DessertScreen(props: Props) {
         </button>
         <h1 className="order__title">{t.title}</h1>
       </header>
-      <section className="drink order__dessert">
+      <section className="slip order__dessert">
         <span className="drink__name">
           {ingredientNames[dessertId]}
           <span>{t.count(count)}</span>

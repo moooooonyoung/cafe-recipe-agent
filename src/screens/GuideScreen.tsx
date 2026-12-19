@@ -15,6 +15,7 @@ import {
   type Decisions,
   type ResolvedLine,
 } from '../logic/substitution'
+import Cup from './Cup'
 import './GuideScreen.css'
 
 type Props = {
@@ -82,7 +83,15 @@ export default function GuideScreen(props: Props) {
       )}
 
       <div className="guide__body">
-        <section className="guide__col guide__ingredients" aria-labelledby="guide-ingredients">
+        <div className="guide__col guide__cup slip">
+          <Cup
+            menuId={menuId}
+            options={options}
+            lines={lines.map((l) => ({ id: l.id, use: l.use, out: l.state === 'suggest' || l.state === 'blocked' }))}
+          />
+        </div>
+
+        <section className="guide__col guide__ingredients slip" aria-labelledby="guide-ingredients">
           <h2 className="guide__heading" id="guide-ingredients">
             {t.ingredients}
           </h2>

@@ -34,6 +34,26 @@ button {
   outline-offset: 3px;
 }
 
+/* 영수증 종이 한 장: 흰 바탕과 아래쪽 톱니 절취선. 장식은 이것 하나다 */
+.slip {
+  position: relative;
+  margin-bottom: 8px;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+}
+
+.slip::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+  height: 8px;
+  background:
+    linear-gradient(45deg, transparent 33.3%, var(--color-surface) 33.3% 66.6%, transparent 66.6%) 0 -8px / 16px 16px,
+    linear-gradient(-45deg, transparent 33.3%, var(--color-surface) 33.3% 66.6%, transparent 66.6%) 0 -8px / 16px 16px;
+}
+
 /* 공통 버튼: 높이 56px, 글자 18px 이상 */
 .btn {
   min-height: var(--touch);

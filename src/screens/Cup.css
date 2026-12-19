@@ -1,0 +1,75 @@
+.cup {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto;
+}
+
+.cup--mini {
+  flex: none;
+  width: 40px;
+  margin: 0;
+}
+
+.cup__empty {
+  fill: var(--color-surface);
+}
+
+.cup__outline {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.cup--mini .cup__outline {
+  stroke-width: 9;
+}
+
+.cup__band {
+  stroke: rgb(0 0 0 / 0.25);
+}
+
+.cup__cube {
+  fill: rgb(255 255 255 / 0.7);
+  stroke: #7fb2e0;
+  stroke-width: 2;
+}
+
+.cup__straw,
+.cup__steam {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.cup__steam {
+  stroke: var(--color-line);
+  stroke-width: 4;
+}
+
+/* 품절 재료가 든 층: 빨간 점선(경고라서 빨강) */
+.cup__out {
+  fill: none;
+  stroke: var(--color-danger);
+  stroke-width: 5;
+  stroke-dasharray: 10 6;
+}
+
+/* 글자에 층 색과 반대되는 테두리를 둘러 얼음 조각 위에서도 읽히게 한다 */
+.cup__label {
+  fill: var(--color-ink);
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 4;
+  paint-order: stroke;
+  font-size: 17px;
+  font-weight: var(--font-weight-bold);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.cup__label--light {
+  fill: #fff;
+  stroke: rgb(0 0 0 / 0.5);
+}

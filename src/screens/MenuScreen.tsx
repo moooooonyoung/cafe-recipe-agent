@@ -3,7 +3,9 @@ import { categoryOrder, menus, type MenuId } from '../data/menus'
 import type { Stock } from '../data/stock'
 import type { Temperature } from '../data/types'
 import { ingredientNames, menuText, strings } from '../i18n'
-import { menuStatus, unavailableTemps } from '../logic/status'
+import { orderLines } from '../logic/recipe'
+import { initialOptions, menuStatus, unavailableTemps } from '../logic/status'
+import Cup from './Cup'
 import LowStockLine from './LowStockLine'
 import './MenuScreen.css'
 
@@ -36,7 +38,7 @@ export default function MenuScreen(props: Props) {
 
       <div className="menu__groups">
         {categoryOrder.map((category) => (
-          <section key={category} aria-labelledby={`menu-group-${category}`}>
+          <section key={category} className="slip" aria-labelledby={`menu-group-${category}`}>
             <h2 className="menu-group__title" id={`menu-group-${category}`}>
               {t.category[category]}
             </h2>
@@ -49,10 +51,14 @@ export default function MenuScreen(props: Props) {
                   const { status, reasons = [] } = menuStatus(menu, stock)
                   const offTemps = unavailableTemps(menu, stock)
 
-                  // 카드 안은 button 안에 들어갈 수 있는 요소(span)만 쓴다
+                  // 작은 컵 그림은 지금 만들 수 있는 기본 옵션 기준
+                  const options = initialOptions(menu, stock)
+
+                  // 카드 안은 button 안에 들어갈 수 있는 요소(span, svg)만 쓴다
                   const content = (
                     <>
                       <span className="menu-card__main">
+                        <Cup menuId={menu.id} options={options} lines={orderLines(menu, options)} mini />
                         <span className="menu-card__name">{menuText[menu.id].name}</span>
                         <span className="menu-card__temps">
                           {tempOrder
@@ -101,7 +107,7 @@ export default function MenuScreen(props: Props) {
             </ul>
           </section>
         ))}
-        <section aria-labelledby="menu-group-dessert">
+        <section className="slip" aria-labelledby="menu-group-dessert">
           <h2 className="menu-group__title" id="menu-group-dessert">
             {strings.dessert.title}
           </h2>

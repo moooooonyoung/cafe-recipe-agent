@@ -84,8 +84,12 @@ export default function OrderScreen(props: Props) {
               {callMessage(order)}
             </p>
           )}
+
+          {/* 주문표: 영수증처럼 번호를 크게, 음료는 한 줄씩 */}
+          {(order.input || order.notice || order.drafts.length + order.items.length + order.desserts.length > 0) && (
+          <article className="slip order__slip">
           {order.number > 0 && (order.drafts.length > 0 || order.items.length > 0 || order.desserts.length > 0) && (
-            <p className="order__said">{t.number(order.number)}</p>
+            <p className="order__number">{t.number(order.number)}</p>
           )}
           {order.input && <p className="order__said">{t.input(order.input)}</p>}
           {order.notice && <Notice notice={order.notice} />}
@@ -109,6 +113,8 @@ export default function OrderScreen(props: Props) {
           {order.drafts.length > 0 && <Questions drafts={order.drafts} stock={stock} onAnswer={onAnswer} />}
           {order.items.length > 0 && <DrinkList order={order} stock={stock} disabled={loading} onMake={onMake} />}
           {order.desserts.length > 0 && <DessertList {...props} />}
+          </article>
+          )}
         </div>
 
         <TracePanel trace={order.trace} />
@@ -194,20 +200,29 @@ function Questions({ drafts, stock, onAnswer }: { drafts: DraftDrink[]; stock: S
   )
 }
 
-// 메뉴 이름, 온도, 사이즈·샷·당도·메모. 같은 음료가 여러 잔이어도 구분된다.
-function DrinkName({ drink }: { drink: DraftDrink }) {
+// 첫 줄은 메뉴 이름·온도·사이즈, 그 아래 작게 샷·당도·메모·포장. 같은 음료가 여러 잔이어도 구분된다.
+function DrinkName({ drink, takeout }: { drink: DraftDrink; takeout?: boolean }) {
   const details = drinkDetails(drink)
-  const firstMemo = details.length - drink.memos.length
+  const options = details.slice(drink.size ? 1 : 0)
+  const firstMemo = options.length - drink.memos.length
   return (
-    <span className="drink__name">
-      {menuText[drink.menuId].name}
-      {drink.temp && <span className={`temp temp--${drink.temp}`}>{strings.temp[drink.temp]}</span>}
-      {details.map((part, i) => (
-        <span key={part} className={i < firstMemo ? undefined : 'memo'}>
-          {part}
+    <>
+      <span className="drink__name">
+        {menuText[drink.menuId].name}
+        {drink.temp && <span className={`temp temp--${drink.temp}`}>{strings.temp[drink.temp]}</span>}
+        {drink.size && <span>{details[0]}</span>}
+      </span>
+      {(options.length > 0 || takeout) && (
+        <span className="drink__options">
+          {options.map((part, i) => (
+            <span key={part} className={i < firstMemo ? undefined : 'memo'}>
+              {part}
+            </span>
+          ))}
+          {takeout && <span className="memo">{t.place.takeout}</span>}
         </span>
-      ))}
-    </span>
+      )}
+    </>
   )
 }
 
@@ -249,8 +264,7 @@ function DrinkList({ order, stock, disabled, onMake }: ListProps) {
           return (
             <li key={index} className={`drink drink--row${done ? ' drink--done' : ''}`}>
               <div className="drink__info">
-                <DrinkName drink={drink} />
-                {order.takeout && <span className="memo">{t.place.takeout}</span>}
+                <DrinkName drink={drink} takeout={order.takeout} />
                 {status === 'substitute' && (
                   <span className="badge badge--sub">{substituteReasons(lines).join(', ')}</span>
                 )}
